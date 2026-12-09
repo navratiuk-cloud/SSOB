@@ -86,6 +86,8 @@ button{cursor:pointer}
       <a href="#events" data-v="events">Довідки по подіях<span class="n b" id="n-dov">0</span></a>
       <a href="#mat" data-v="mat">Матеріали ЄО</a>
       <a href="#protocols" data-v="protocols">Журнал протоколів<span class="n" id="n-prot">0</span></a>
+      <a href="#absent" data-v="absent">Відсутність і табель</a>
+      <a href="#zal" data-v="zal">Залучення</a>
       <a href="#history" data-v="history">Історія та підсумки</a>
       <a href="#team" data-v="team" id="tab-team" class="hidden">Зведення інспекторів</a>
     </nav>
@@ -177,6 +179,7 @@ textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical;line-h
 
 <main class="wrap">
 <section id="v-report" class="grid">
+  <div class="st-banner hidden" id="st-banner" role="status"></div>
   <div>
     <div id="blocks"></div>
 
@@ -815,6 +818,110 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
       <p class="note">Таблиця: <a href="https://docs.google.com/spreadsheets/d/1XK2JrUBrXjss0A7kcBexn9DF-EYVZWWMWrGxfRWSI8k/edit">ЩОДЕННИЙ ЗВІТ ІНСПЕКТОРА СОБ (2026-2027)</a></p></div>
   </div>
 </section>
+<section id="v-absent" class="hidden">
+  <div class="head2">
+    <div><h2>Відсутність і табель</h2><p id="st-sub">Лікарняний, звернення до лікаря, статус закладу. Без відмітки ви рахуєтеся на роботі.</p></div>
+    <div class="flt"><button class="btn" id="st-reload" type="button">Оновити</button></div>
+  </div>
+  <p class="note" id="st-msg" style="margin:-6px 0 16px"></p>
+
+  <div class="two">
+    <div class="sec" id="st-me-box">
+      <h2>Мій стан</h2>
+      <div class="st-now" id="st-now"></div>
+      <div class="st-acts">
+        <button class="btn" id="st-sick" type="button">Відкрити лікарняний</button>
+        <button class="btn" id="st-doc" type="button">Звернення до лікаря</button>
+      </div>
+      <form class="st-form hidden" id="st-f-me">
+        <input type="hidden" id="stm-kind">
+        <div class="q" id="stm-who-q"><span class="lbl">Кому звернення до лікаря</span>
+          <div class="chips" id="stm-who"><button type="button" data-k="likar_sam" aria-pressed="true">Мені</button><button type="button" data-k="likar_dyt" aria-pressed="false">Дитині</button></div></div>
+        <div class="f2">
+          <div><label class="lbl" for="stm-from" id="stm-from-l">З якого числа</label><input class="in" id="stm-from" type="date" required></div>
+          <div id="stm-to-w"><label class="lbl" for="stm-to">По яке число (якщо відомо)</label><input class="in" id="stm-to" type="date"></div>
+        </div>
+        <div><label class="lbl" for="stm-note">Примітка (необов'язково)</label><input class="in" id="stm-note" maxlength="200" placeholder="Напр.: № листка непрацездатності"></div>
+        <div class="acts"><button class="btn pri" type="submit">Зберегти</button><button class="btn" type="button" id="stm-cancel">Скасувати</button></div>
+      </form>
+      <h3 class="st-h3">Мої відмітки</h3>
+      <div id="st-mine"></div>
+    </div>
+
+    <div class="sec" id="st-sch-box">
+      <h2>Заклад освіти</h2>
+      <p class="hint">Дистанційне навчання чи канікули. Потрапляє в стройову записку НПУ.</p>
+      <form class="st-form" id="st-f-sch">
+        <div id="sts-school-w"><label class="lbl" for="sts-school">Заклад</label><select class="in" id="sts-school"></select></div>
+        <div class="q"><span class="lbl">Що відбувається</span>
+          <div class="chips" id="sts-kind"><button type="button" data-k="dist" aria-pressed="true">Дистанційне навчання</button><button type="button" data-k="kanik" aria-pressed="false">Канікули</button></div></div>
+        <div class="f2">
+          <div><label class="lbl" for="sts-from">З якого числа</label><input class="in" id="sts-from" type="date" required></div>
+          <div><label class="lbl" for="sts-to">По яке число</label><input class="in" id="sts-to" type="date"></div>
+        </div>
+        <div><label class="lbl" for="sts-note">Причина</label><input class="in" id="sts-note" maxlength="200" placeholder="Напр.: у звʼязку з ремонтними роботами опалення"></div>
+        <div class="acts"><button class="btn pri" type="submit">Зберегти</button></div>
+      </form>
+      <h3 class="st-h3">Відмітки закладів</h3>
+      <div id="st-sch"></div>
+    </div>
+  </div>
+
+  <div class="sec st-lead hidden" id="st-lead">
+    <div class="head2" style="margin-bottom:8px">
+      <div><h2>Особовий склад на дату</h2><p class="hint" id="stl-sub"></p></div>
+      <div class="flt"><input class="in" id="stl-date" type="date"><button class="btn pri" id="stl-new" type="button">Поставити статус</button></div>
+    </div>
+    <form class="st-form hidden" id="st-f-lead">
+      <input type="hidden" id="stl-id">
+      <div class="f2">
+        <div><label class="lbl" for="stl-who">Хто</label><select class="in" id="stl-who"></select></div>
+        <div><label class="lbl" for="stl-kind">Статус</label><select class="in" id="stl-kind"></select></div>
+      </div>
+      <div class="f2">
+        <div><label class="lbl" for="stl-from">З якого числа</label><input class="in" id="stl-from" type="date" required></div>
+        <div><label class="lbl" for="stl-to">По яке число (порожньо — до закриття)</label><input class="in" id="stl-to" type="date"></div>
+      </div>
+      <div><label class="lbl" for="stl-note">Примітка (піде в коментар стройової, напр. «робота в РУП»)</label><input class="in" id="stl-note" maxlength="300"></div>
+      <div class="acts"><button class="btn pri" type="submit">Зберегти</button><button class="btn" type="button" id="stl-cancel">Скасувати</button><button class="btn hidden" type="button" id="stl-del">Видалити</button></div>
+    </form>
+    <div class="tbl"><table class="stack"><thead><tr><th>Працівник</th><th>Стан</th><th>Період</th><th></th></tr></thead><tbody id="stl-body"></tbody></table></div>
+  </div>
+
+  <div class="sec">
+    <div class="head2" style="margin-bottom:8px">
+      <div><h2>Табель</h2><p class="hint">Пн–Пт — робочий день, субота — до 12:00, неділя — вихідний.</p></div>
+      <div class="flt"><input class="in" id="tb-month" type="month"><button class="btn" id="tb-csv" type="button">Вивантажити CSV</button></div>
+    </div>
+    <div class="tb-wrap"><table class="tb" id="tb"></table></div>
+    <p class="tb-legend" id="tb-legend"></p>
+  </div>
+</section>
+
+<section id="v-zal" class="hidden">
+  <div class="head2">
+    <div><h2>Залучення</h2><p>Коли і куди вас залучали поза закладом освіти.</p></div>
+    <div class="flt"><input class="in" id="zl-month" type="month"></div>
+  </div>
+  <div class="two">
+    <div class="sec">
+      <h2>Нове залучення</h2>
+      <form class="st-form" id="st-f-zal">
+        <input type="hidden" id="zl-id">
+        <div id="zl-who-w" class="hidden"><label class="lbl" for="zl-who">Хто</label><select class="in" id="zl-who"></select></div>
+        <div class="f2">
+          <div><label class="lbl" for="zl-date">Дата</label><input class="in" id="zl-date" type="date" required></div>
+          <div><label class="lbl" for="zl-to">По яке число (якщо кілька днів)</label><input class="in" id="zl-to" type="date"></div>
+        </div>
+        <div><label class="lbl" for="zl-where">Куди залучено</label><input class="in" id="zl-where" maxlength="300" required placeholder="Напр.: робота в РУП; охорона публічного порядку, м. Фастів"></div>
+        <div><label class="lbl" for="zl-note">Примітка</label><input class="in" id="zl-note" maxlength="300" placeholder="Час, підстава, хто залучив"></div>
+        <label class="st-chk"><input type="checkbox" id="zl-out"><span>Весь день поза закладом освіти<br><small class="hint">у записці НПУ піде в «Інші причини»</small></span></label>
+        <div class="acts"><button class="btn pri" type="submit">Зберегти</button><button class="btn hidden" type="button" id="zl-cancel">Скасувати</button></div>
+      </form>
+    </div>
+    <div class="sec tbl"><table class="stack"><thead><tr><th>Дата</th><th>Хто</th><th>Куди</th><th>Поза ЗЗСО</th><th></th></tr></thead><tbody id="zl-body"></tbody></table><div id="zl-empty" class="empty hidden">За цей місяць залучень немає.</div></div>
+  </div>
+</section>
 </main>
 
 <div class="mbar" id="mbar"><div class="t"><b id="m-ev">0</b> заходів · <b id="m-pr">0</b> прот.</div><div style="display:flex;gap:8px"><button class="btn sm" id="m-copy" type="button">Копіювати</button><button class="btn sm pri" id="m-save" type="button">ПОДАТИ ЗВІТ</button></div></div>
@@ -880,6 +987,30 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 .lg-card .btn{width:100%;height:52px;font-size:17px}
 .lg-st{margin:12px 0 0!important;min-height:1.3em;color:var(--red)!important;font-size:14px!important}
 @media (display-mode:standalone){body{padding-top:env(safe-area-inset-top)}}
+.st-now{margin:4px 0 14px;font-size:15px}
+.st-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.st-form{display:grid;gap:12px;margin:6px 0 14px;padding:14px;border:1px solid var(--line);border-radius:12px}
+.st-h3{font-size:15px;margin:16px 0 8px}
+.st-item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.st-item span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.st-ib{display:flex;gap:6px;flex:none}
+.st-chk{display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.st-chk input{width:20px;height:20px;margin-top:2px}
+.st-lead{margin-top:18px}
+.st-banner{grid-column:1/-1;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--ink);font-size:15px}
+.tag.st-ab{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blueink)}
+.tb-wrap{overflow-x:auto;margin:0 -4px;-webkit-overflow-scrolling:touch}
+.tb{border-collapse:collapse;font-size:12px;min-width:100%}
+.tb th,.tb td{border:1px solid var(--line);padding:4px 3px;text-align:center;min-width:26px}
+.tb th small{display:block;font-weight:400;color:var(--mute);font-size:10px}
+.tb .nm{position:sticky;left:0;background:var(--paper);text-align:left;white-space:nowrap;min-width:120px;padding:4px 8px;z-index:1}
+.tb .off{background:color-mix(in srgb,var(--mute) 12%,transparent);color:var(--mute)}
+.tb .sat{background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.tb td.ab{background:var(--redbg);color:var(--red);font-weight:700}
+.tb td.zl{background:color-mix(in srgb,var(--ok) 14%,transparent);font-weight:600}
+.tb td.num{font-weight:700}
+.tb-legend{font-size:12px;color:var(--mute);line-height:1.6;margin:10px 0 0}
+.lg-card .in::placeholder{letter-spacing:normal;font-size:17px}
 </style>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1699,7 +1830,7 @@ $("tm-sync").addEventListener("click",()=>syncSheet(false));
 
 /* ================= навігація, термін ================= */
 function refreshLists(){paintJournal();paintHistory();paintDovs()}
-const VIEWS=["report","events","protocols","history","team","mat"];
+const VIEWS=["report","events","protocols","history","team","mat","absent","zal"];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"report";VIEWS.forEach(x=>$("v-"+x).classList.toggle("hidden",x!==v));document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});$("mbar").style.display=v==="report"?"":"none"}
 window.addEventListener("hashchange",route);
 function tick(){const n=new Date(),e=$("deadline");if(!e)return;if(cur.date!==today()){e.textContent="Звіт за "+ua(cur.date);e.classList.remove("late");return}
@@ -1717,6 +1848,142 @@ $("h-month").value=today().slice(0,7);
 fillProfile();paintAll();refreshLists();route();
 const dd=lsGet("ssob-dov-draft",null);
 if(dd&&dd.id){dv=upgradeDov(dd);dvDirty=true;$("dov-list-v").classList.add("hidden");$("dov-ed-v").classList.remove("hidden");fillEditor()}
+/* ================= Відсутність, табель, залучення ================= */
+const ST_K={
+  likarn:["Лікарняний","Л"],likar_sam:["Звернення до лікаря (сам)","ЗЛ"],likar_dyt:["Звернення до лікаря (дитина)","ЗД"],
+  vidp:["Відпустка","В"],dekret:["Декретна відпустка","Д"],raport:["Відсутність / вихідний по рапорту","Рп"],
+  vlk:["ВЛК / профогляд","ВЛК"],zbroya:["Підсумкова перевірка / закріплення зброї","Зб"],stazh:["Стажування","Ст"],
+  ppp:["ППП (першопочаткова підготовка)","П"],spec:["Спеціалізація","Сп"],naryad:["Після добового наряду","Н"],
+  zbory:["Навчальні збори","НЗ"],trening:["Тренінг","Т"],inshi:["Інші причини (робота в РУП тощо)","І"],
+  zal:["Залучення","Зл"],dist:["Дистанційне навчання","ДН"],kanik:["Канікули","К"]};
+const ST_PERSON=["likarn","likar_sam","likar_dyt","vidp","dekret","raport","vlk","zbroya","stazh","ppp","spec","naryad","zbory","trening","inshi"];
+let ST=lsGet("ssob-st",{items:[],staff:[]});
+const stLead=()=>!!(auth&&auth.role==="керівник");
+const stMe=()=>auth&&auth.fio||"";
+const stSchoolName=()=>auth&&auth.school||"";
+const shortFio=f=>{const p=String(f||"").trim().split(/\s+/);return p.length>1?p[0]+" "+p[1][0]+".":String(f||"")};
+const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const covers=(r,day)=>r.from&&r.from<=day&&(!r.to||r.to>=day);
+const period=r=>r.to?(r.to===r.from?ua(r.from):ua(r.from)+" – "+ua(r.to)):"з "+ua(r.from)+" (відкрито)";
+// Головний статус людини на дату: залучення «поза ЗЗСО» поступається іншим
+function stOf(who,day){const rs=ST.items.filter(r=>r.who===who&&ST_PERSON.concat("zal").includes(r.kind)&&covers(r,day));
+  return rs.find(r=>r.kind!=="zal")||rs.find(r=>r.kind==="zal"&&r.out)||null}
+function stSave(it){return api({action:"st_save",item:it}).then(j=>{const i=ST.items.findIndex(x=>x.id===j.item.id);if(i>=0)ST.items[i]=j.item;else ST.items.push(j.item);lsSet("ssob-st",ST);stPaint();return j.item})}
+function stDel(id){return api({action:"st_del",id}).then(()=>{ST.items=ST.items.filter(x=>x.id!==id);lsSet("ssob-st",ST);stPaint()})}
+const stErr=e=>toast(e&&e.code==="network"||e&&e.code==="timeout"?"Немає зв'язку. Спробуйте, коли з'явиться інтернет.":e&&e.code==="forbidden"?"Цей статус ставить керівник.":"Не вдалося зберегти: "+(e&&e.code||"помилка"));
+async function stLoad(){if(!auth)return;$("st-msg").textContent="Завантажую…";
+  try{const j=await api({action:"st_list"});ST={items:j.items||[],staff:(j.staff&&j.staff.length?j.staff:ST.staff)||[]};lsSet("ssob-st",ST);$("st-msg").textContent=""}
+  catch(e){$("st-msg").textContent="Немає зв'язку з сервером: показую збережене на телефоні."}
+  stPaint()}
+function chipVal(box){const b=$(box).querySelector("[aria-pressed=true]");return b?b.dataset.k:""}
+function chipSet(box,k){$(box).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===k)))}
+["stm-who","sts-kind"].forEach(id=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(b)chipSet(id,b.dataset.k)}));
+
+/* ---- мій стан ---- */
+function stOpenMe(kind){const f=$("st-f-me");f.classList.remove("hidden");$("stm-kind").value=kind;
+  const doc=kind!=="likarn";$("stm-who-q").classList.toggle("hidden",!doc);$("stm-to-w").classList.toggle("hidden",doc);
+  $("stm-from-l").textContent=doc?"Дата звернення":"З якого числа";$("stm-from").value=today();$("stm-to").value="";$("stm-note").value="";if(doc)chipSet("stm-who","likar_sam");$("stm-from").focus()}
+$("st-sick").addEventListener("click",()=>{const open=ST.items.find(r=>r.who===stMe()&&r.kind==="likarn"&&!r.to);
+  if(open){const d=prompt("Останній день лікарняного (дд.мм.рррр):",ua(today()));if(!d)return;const m=d.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(!m){toast("Дату введіть як 15.12.2026");return}
+    const to=m[3]+"-"+pad(m[2])+"-"+pad(m[1]);if(to<open.from){toast("Дата закриття раніша за початок лікарняного");return}
+    stSave({...open,to}).then(()=>toast("Лікарняний закрито по "+ua(to))).catch(stErr);return}
+  stOpenMe("likarn")});
+$("st-doc").addEventListener("click",()=>stOpenMe("likar_sam"));
+$("stm-cancel").addEventListener("click",()=>$("st-f-me").classList.add("hidden"));
+$("st-f-me").addEventListener("submit",e=>{e.preventDefault();let kind=$("stm-kind").value;if(kind!=="likarn")kind=chipVal("stm-who");
+  const from=$("stm-from").value,to=kind==="likarn"?$("stm-to").value:from;if(!from){toast("Вкажіть дату");return}if(to&&to<from){toast("Кінцева дата раніша за початкову");return}
+  stSave({kind,who:stMe(),from,to,note:$("stm-note").value.trim()}).then(()=>{$("st-f-me").classList.add("hidden");toast(kind==="likarn"?"Лікарняний відкрито з "+ua(from)+". Звіт у ці дні не вимагається.":"Звернення до лікаря збережено")}).catch(stErr)});
+
+/* ---- заклади ---- */
+$("st-f-sch").addEventListener("submit",e=>{e.preventDefault();const from=$("sts-from").value,to=$("sts-to").value;if(!from){toast("Вкажіть дату початку");return}if(to&&to<from){toast("Кінцева дата раніша за початкову");return}
+  const who=stLead()?$("sts-school").value:stSchoolName();if(!who){toast("Оберіть заклад");return}
+  stSave({kind:chipVal("sts-kind"),who,from,to,note:$("sts-note").value.trim()}).then(()=>{$("sts-note").value="";$("sts-to").value="";toast("Збережено")}).catch(stErr)});
+
+/* ---- керівник: склад на дату ---- */
+function stStaff(){return ST.staff.length?ST.staff:[{fio:stMe(),short:shortFio(stMe())}]}
+function stOpenLead(r,who){const f=$("st-f-lead");f.classList.remove("hidden");$("stl-id").value=r?r.id:"";
+  $("stl-who").value=r?r.who:(who||$("stl-who").value);$("stl-kind").value=r?r.kind:"likarn";$("stl-from").value=r?r.from:($("stl-date").value||today());$("stl-to").value=r?r.to||"":"";$("stl-note").value=r?r.note||"":"";
+  $("stl-del").classList.toggle("hidden",!r);f.scrollIntoView({block:"center"})}
+$("stl-new").addEventListener("click",()=>stOpenLead(null));
+$("stl-cancel").addEventListener("click",()=>$("st-f-lead").classList.add("hidden"));
+$("stl-del").addEventListener("click",()=>{const id=$("stl-id").value;if(!id||!confirm("Видалити цю відмітку?"))return;stDel(id).then(()=>{$("st-f-lead").classList.add("hidden");toast("Видалено")}).catch(stErr)});
+$("st-f-lead").addEventListener("submit",e=>{e.preventDefault();const from=$("stl-from").value,to=$("stl-to").value;if(!from){toast("Вкажіть дату початку");return}if(to&&to<from){toast("Кінцева дата раніша за початкову");return}
+  const it={kind:$("stl-kind").value,who:$("stl-who").value,from,to,note:$("stl-note").value.trim()};const id=$("stl-id").value;if(id)it.id=id;
+  stSave(it).then(()=>{$("st-f-lead").classList.add("hidden");toast("Збережено")}).catch(stErr)});
+$("stl-date").addEventListener("change",stPaint);
+$("st-reload").addEventListener("click",stLoad);
+
+/* ---- табель ---- */
+function stDays(ym){const [y,m]=ym.split("-").map(Number);const n=new Date(y,m,0).getDate();return Array.from({length:n},(_,i)=>y+"-"+pad(m)+"-"+pad(i+1))}
+function stCell(who,day){const dow=new Date(day+"T12:00:00").getDay();const r=stOf(who,day);
+  if(r&&r.kind!=="zal")return{c:ST_K[r.kind][1],t:ST_K[r.kind][0]+(r.note?": "+r.note:""),cls:"ab"};
+  if(dow===0)return{c:"",t:"Неділя — вихідний",cls:"off"};
+  if(r)return{c:"Зл",t:"Залучення: "+(r.where||""),cls:"zl"};
+  return dow===6?{c:"С",t:"Субота — робочий до 12:00",cls:"sat"}:{c:"Р",t:"Робочий день",cls:""}}
+function stTabel(){const ym=$("tb-month").value||today().slice(0,7);const days=stDays(ym);
+  const ppl=stLead()?stStaff():[{fio:stMe(),short:shortFio(stMe())}];
+  let h="<thead><tr><th class='nm'>Працівник</th>"+days.map(d=>{const w=new Date(d+"T12:00:00").getDay();return`<th class="${w===0?"off":w===6?"sat":""}">${+d.slice(8)}<small>${"НдПнВтСрЧтПтСб".substr(w*2,2)}</small></th>`}).join("")+"<th>Роб.</th><th>Відс.</th></tr></thead><tbody>";
+  ppl.forEach(p=>{let w=0,a=0;h+=`<tr><th class="nm">${esc(p.short||shortFio(p.fio))}</th>`+days.map(d=>{const c=stCell(p.fio,d);if(c.cls==="ab")a++;else if(c.cls!=="off")w++;return`<td class="${c.cls}" title="${esc(ua(d)+" — "+c.t)}">${c.c}</td>`}).join("")+`<td class="num">${w}</td><td class="num">${a}</td></tr>`});
+  $("tb").innerHTML=h+"</tbody>";
+  $("tb-legend").innerHTML="Р — робочий день · С — субота до 12:00 · Зл — залучення · "+ST_PERSON.map(k=>`<b>${ST_K[k][1]}</b> — ${ST_K[k][0]}`).join(" · ")}
+$("tb-month").addEventListener("change",stTabel);
+$("tb-csv").addEventListener("click",()=>{const ym=$("tb-month").value||today().slice(0,7);const days=stDays(ym);const ppl=stLead()?stStaff():[{fio:stMe()}];
+  const rows=[["Працівник",...days.map(d=>ua(d))]].concat(ppl.map(p=>[p.fio,...days.map(d=>stCell(p.fio,d).c)]));
+  const csv="﻿"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="Табель "+ym+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
+
+/* ---- залучення ---- */
+function zlOpen(r){$("zl-id").value=r?r.id:"";$("zl-date").value=r?r.from:today();$("zl-to").value=r&&r.to!==r.from?r.to:"";$("zl-where").value=r?r.where||"":"";$("zl-note").value=r?r.note||"":"";$("zl-out").checked=!!(r&&r.out);
+  if(stLead())$("zl-who").value=r?r.who:stMe();$("zl-cancel").classList.toggle("hidden",!r);if(r)$("zl-where").focus()}
+$("zl-cancel").addEventListener("click",()=>zlOpen(null));
+$("st-f-zal").addEventListener("submit",e=>{e.preventDefault();const from=$("zl-date").value,to=$("zl-to").value||from;const where=$("zl-where").value.trim();
+  if(!from||!where){toast("Вкажіть дату і куди залучено");return}if(to<from){toast("Кінцева дата раніша за початкову");return}
+  const it={kind:"zal",who:stLead()?$("zl-who").value:stMe(),from,to,where,note:$("zl-note").value.trim(),out:$("zl-out").checked};const id=$("zl-id").value;if(id)it.id=id;
+  stSave(it).then(()=>{zlOpen(null);toast("Залучення збережено")}).catch(stErr)});
+$("zl-month").addEventListener("change",stPaint);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(!b)return;const r=ST.items.find(x=>x.id===b.dataset.id);
+  if(b.dataset.st==="edit"){if(r&&r.kind==="zal"){location.hash="#zal";zlOpen(r)}else if(r)stOpenLead(r)}
+  else if(b.dataset.st==="set")stOpenLead(null,b.dataset.who);
+  else if(b.dataset.st==="del"&&r&&confirm("Видалити відмітку «"+ST_K[r.kind][0]+"», "+period(r)+"?"))stDel(r.id).then(()=>toast("Видалено")).catch(stErr)});
+
+/* ---- відмальовка ---- */
+const stRow=(r,canEdit)=>`<div class="st-item"><div><b>${esc(ST_K[r.kind][0])}</b>${r.kind==="zal"?" — "+esc(r.where||""):""}<span>${esc(period(r))}${r.note?" · "+esc(r.note):""}</span></div>${canEdit?`<div class="st-ib">${stLead()?`<button class="btn sm" type="button" data-st="edit" data-id="${esc(r.id)}">Змінити</button>`:""}<button class="btn sm" type="button" data-st="del" data-id="${esc(r.id)}">Видалити</button></div>`:""}</div>`;
+function stPaint(){if(!$("v-absent"))return;const me=stMe(),lead=stLead(),day=today();
+  const nowR=stOf(me,day);$("st-now").innerHTML=nowR&&nowR.kind!=="zal"?`<span class="tag n">${esc(ST_K[nowR.kind][0])}</span> ${esc(period(nowR))}`:`<span class="tag y">На роботі</span>`;
+  const open=ST.items.find(r=>r.who===me&&r.kind==="likarn"&&!r.to);$("st-sick").textContent=open?"Закрити лікарняний":"Відкрити лікарняний";
+  const mine=ST.items.filter(r=>r.who===me&&r.kind!=="zal").sort((a,b)=>b.from.localeCompare(a.from)).slice(0,12);
+  $("st-mine").innerHTML=mine.length?mine.map(r=>stRow(r,lead||r.by===me)).join(""):'<p class="hint">Відміток немає — ви рахуєтеся на роботі.</p>';
+  // заклади
+  const sel=$("sts-school");if(!sel.options.length)sel.innerHTML=SCHOOLS.map(s=>`<option>${esc(s[3])}</option>`).join("");
+  $("sts-school-w").classList.toggle("hidden",!lead);
+  const sch=ST.items.filter(r=>(r.kind==="dist"||r.kind==="kanik")&&(lead||r.who===stSchoolName())&&(!r.to||r.to>=addDays(day,-31))).sort((a,b)=>b.from.localeCompare(a.from));
+  $("st-sch").innerHTML=sch.length?sch.map(r=>`<div class="st-item"><div><b>${esc(ST_K[r.kind][0])}</b> — ${esc(r.who)}<span>${esc(period(r))}${r.note?" · "+esc(r.note):""}</span></div>${lead||r.by===me?`<div class="st-ib"><button class="btn sm" type="button" data-st="del" data-id="${esc(r.id)}">Видалити</button></div>`:""}</div>`).join(""):'<p class="hint">Усі заклади працюють у звичайному режимі.</p>';
+  if(!$("sts-from").value)$("sts-from").value=day;
+  // керівник
+  $("st-lead").classList.toggle("hidden",!lead);$("zl-who-w").classList.toggle("hidden",!lead);
+  if(lead){const opts=stStaff().map(p=>`<option value="${esc(p.fio)}">${esc(p.fio)}</option>`).join("");if($("stl-who").dataset.n!==String(stStaff().length)){$("stl-who").innerHTML=opts;$("zl-who").innerHTML=opts;$("stl-who").dataset.n=String(stStaff().length)}
+    if(!$("stl-kind").options.length)$("stl-kind").innerHTML=ST_PERSON.map(k=>`<option value="${k}">${esc(ST_K[k][0])}</option>`).join("");
+    if(!$("stl-date").value)$("stl-date").value=addDays(day,1);
+    const d=$("stl-date").value;let ab=0;
+    $("stl-body").innerHTML=stStaff().map(p=>{const r=stOf(p.fio,d);if(r&&r.kind!=="zal")ab++;
+      return`<tr><td data-l="Працівник">${esc(p.fio)}</td><td data-l="Стан">${r?`<span class="tag ${r.kind==="zal"?"y":"n"}">${esc(r.kind==="zal"?"Залучення: "+(r.where||""):ST_K[r.kind][0])}</span>`:'<span class="tag y">на роботі</span>'}</td><td data-l="Період">${r?esc(period(r)):""}</td><td>${r?`<button class="btn sm" type="button" data-st="edit" data-id="${esc(r.id)}">Змінити</button>`:`<button class="btn sm" type="button" data-st="set" data-who="${esc(p.fio)}">Поставити</button>`}</td></tr>`}).join("");
+    $("stl-sub").textContent=ua(d)+": на роботі "+(stStaff().length-ab)+" з "+stStaff().length+", відсутні "+ab}
+  // залучення
+  if(!$("zl-month").value)$("zl-month").value=day.slice(0,7);if(!$("zl-date").value)$("zl-date").value=day;
+  const ym=$("zl-month").value;const zl=ST.items.filter(r=>r.kind==="zal"&&(lead||r.who===me)&&(r.from.slice(0,7)===ym||(r.to||r.from).slice(0,7)===ym)).sort((a,b)=>b.from.localeCompare(a.from));
+  $("zl-body").innerHTML=zl.map(r=>`<tr><td data-l="Дата">${esc(r.to&&r.to!==r.from?ua(r.from)+" – "+ua(r.to):ua(r.from))}</td><td data-l="Хто">${esc(shortFio(r.who))}</td><td data-l="Куди">${esc(r.where||"")}${r.note?`<br><small>${esc(r.note)}</small>`:""}</td><td data-l="Поза ЗЗСО">${r.out?"так":"ні"}</td><td><button class="btn sm" type="button" data-st="edit" data-id="${esc(r.id)}">Змінити</button> <button class="btn sm" type="button" data-st="del" data-id="${esc(r.id)}">Видалити</button></td></tr>`).join("");
+  $("zl-empty").classList.toggle("hidden",zl.length>0);
+  if(!$("tb-month").value)$("tb-month").value=day.slice(0,7);stTabel();stBanner()}
+// Банер у звіті: на лікарняному звіт не потрібен
+function stBanner(){const b=$("st-banner");if(!b)return;const r=stOf(stMe(),cur&&cur.date||today());
+  b.classList.toggle("hidden",!(r&&r.kind!=="zal"));if(r&&r.kind!=="zal")b.innerHTML=`<b>${esc(ST_K[r.kind][0])}</b>, ${esc(period(r))}. Звіт за цей день подавати не потрібно.`}
+
+/* Зведення керівника: замість «немає» показуємо причину відсутності */
+const _stPT=paintTeam;paintTeam=function(){_stPT();if(!stLead())return;const day=$("tm-date").value||today();
+  [...$("tm-body").rows].forEach((tr,i)=>{const s=SCHOOLS[i];if(!s)return;const td=tr.cells[2];if(!td||!td.querySelector(".tag.n"))return;
+    const p=ST.staff.find(x=>x.school===s[3]);const r=p&&stOf(p.fio,day);if(r&&r.kind!=="zal")td.innerHTML=`<span class="tag st-ab">${esc(ST_K[r.kind][0])}</span>`})};
+
+window.addEventListener("hashchange",()=>{if(/^#(absent|zal)$/.test(location.hash))stPaint()});
 /* ================= Застосунок: сервер, вхід, черга ================= */
 const API="https://script.google.com/macros/s/AKfycbzey_Gh8YFv4uOpD_2OeHY35u_9f0Bo2VV3Y91NWtlA6Ug97TXiCZrUGElxNCwip7PJvg/exec";
 let auth=lsGet("ssob-auth",null);
@@ -1780,7 +2047,7 @@ async function boot(){
       if(!loc||String(loc.updated||"")<=String(d.updated||"")){d.sentAt=d.sentAt||it.updated;(it.kind==="dov"?dovs:reports)[it.id]=d}});
     persistLocal();refreshLists();if(!dirty&&cur.school>=0&&reports[keyOf(cur.date,cur.school)]){cur=clone(reports[keyOf(cur.date,cur.school)]);paintAll()}else paintTotals()}
   catch(e){if(e.code==="bad_code"){logout(true);return}$("s-store").textContent="Немає зв'язку з сервером: показую записи з цього телефона. Звіти надішлються, щойно з'явиться інтернет."}
-  flushOutbox();
+  flushOutbox();stLoad();
   if(auth.role==="керівник"){isLead=true;$("tab-team").classList.remove("hidden");$("tm-date").value=today();loadTeam()}
 }
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
