@@ -1010,6 +1010,8 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 .tb td.zl{background:color-mix(in srgb,var(--ok) 14%,transparent);font-weight:600}
 .tb td.num{font-weight:700}
 .tb-legend{font-size:12px;color:var(--mute);line-height:1.6;margin:10px 0 0}
+.tag.st-wait{background:#fff2cc;color:#7a5200}
+.st-req{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .lg-card .in::placeholder{letter-spacing:normal;font-size:17px}
 </style>
 <div class="toast" id="toast" role="status"></div>
@@ -2082,7 +2084,9 @@ const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+
 const covers=(r,day)=>r.from&&r.from<=day&&(!r.to||r.to>=day);
 const period=r=>r.to?(r.to===r.from?ua(r.from):ua(r.from)+" – "+ua(r.to)):"з "+ua(r.from)+" (відкрито)";
 // Головний статус людини на дату: залучення «поза ЗЗСО» поступається іншим
-function stOf(who,day){const rs=ST.items.filter(r=>r.who===who&&ST_PERSON.concat("zal").includes(r.kind)&&covers(r,day));
+const stLive=r=>r.appr!=="pending"&&r.appr!=="rejected";
+const apTag=r=>r.appr==="pending"?' <span class="tag st-wait">⏳ очікує погодження</span>':r.appr==="rejected"?' <span class="tag n">❌ відхилено</span>':r.appr==="ok"?' <span class="tag y">✅ погоджено</span>':"";
+function stOf(who,day){const rs=ST.items.filter(r=>r.who===who&&ST_PERSON.concat("zal").includes(r.kind)&&covers(r,day)&&stLive(r));
   return rs.find(r=>r.kind!=="zal")||rs.find(r=>r.kind==="zal"&&r.out)||null}
 function stSave(it){return api({action:"st_save",item:it}).then(j=>{const i=ST.items.findIndex(x=>x.id===j.item.id);if(i>=0)ST.items[i]=j.item;else ST.items.push(j.item);lsSet("ssob-st",ST);stPaint();return j.item})}
 function stDel(id){return api({action:"st_del",id}).then(()=>{ST.items=ST.items.filter(x=>x.id!==id);lsSet("ssob-st",ST);stPaint()})}
@@ -2099,7 +2103,7 @@ function chipSet(box,k){$(box).querySelectorAll("button").forEach(b=>b.setAttrib
 function stOpenMe(kind){const f=$("st-f-me");f.classList.remove("hidden");$("stm-kind").value=kind;
   const doc=kind!=="likarn";$("stm-who-q").classList.toggle("hidden",!doc);$("stm-to-w").classList.toggle("hidden",doc);
   $("stm-from-l").textContent=doc?"Дата звернення":"З якого числа";$("stm-from").value=today();$("stm-to").value="";$("stm-note").value="";if(doc)chipSet("stm-who","likar_sam");$("stm-from").focus()}
-$("st-sick").addEventListener("click",()=>{const open=ST.items.find(r=>r.who===stMe()&&r.kind==="likarn"&&!r.to);
+$("st-sick").addEventListener("click",()=>{const open=ST.items.find(r=>r.who===stMe()&&r.kind==="likarn"&&!r.to&&r.appr!=="rejected");
   if(open){const d=prompt("Останній день лікарняного (дд.мм.рррр):",ua(today()));if(!d)return;const m=d.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(!m){toast("Дату введіть як 15.12.2026");return}
     const to=m[3]+"-"+pad(m[2])+"-"+pad(m[1]);if(to<open.from){toast("Дата закриття раніша за початок лікарняного");return}
     stSave({...open,to}).then(()=>toast("Лікарняний закрито по "+ua(to))).catch(stErr);return}
@@ -2108,7 +2112,7 @@ $("st-doc").addEventListener("click",()=>stOpenMe("likar_sam"));
 $("stm-cancel").addEventListener("click",()=>$("st-f-me").classList.add("hidden"));
 $("st-f-me").addEventListener("submit",e=>{e.preventDefault();let kind=$("stm-kind").value;if(kind!=="likarn")kind=chipVal("stm-who");
   const from=$("stm-from").value,to=kind==="likarn"?$("stm-to").value:from;if(!from){toast("Вкажіть дату");return}if(to&&to<from){toast("Кінцева дата раніша за початкову");return}
-  stSave({kind,who:stMe(),from,to,note:$("stm-note").value.trim()}).then(()=>{$("st-f-me").classList.add("hidden");toast(kind==="likarn"?"Лікарняний відкрито з "+ua(from)+". Звіт у ці дні не вимагається.":"Звернення до лікаря збережено")}).catch(stErr)});
+  stSave({kind,who:stMe(),from,to,note:$("stm-note").value.trim()}).then(it=>{$("st-f-me").classList.add("hidden");toast(it.appr==="pending"?"Запит надіслано керівнику на погодження. Статус зміниться, щойно його погодять.":kind==="likarn"?"Лікарняний відкрито з "+ua(from)+".":"Звернення до лікаря збережено")}).catch(stErr)});
 
 /* ---- заклади ---- */
 $("st-f-sch").addEventListener("submit",e=>{e.preventDefault();const from=$("sts-from").value,to=$("sts-to").value;if(!from){toast("Вкажіть дату початку");return}if(to&&to<from){toast("Кінцева дата раніша за початкову");return}
@@ -2160,13 +2164,14 @@ $("zl-month").addEventListener("change",stPaint);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(!b)return;const r=ST.items.find(x=>x.id===b.dataset.id);
   if(b.dataset.st==="edit"){if(r&&r.kind==="zal"){location.hash="#zal";zlOpen(r)}else if(r)stOpenLead(r)}
   else if(b.dataset.st==="set")stOpenLead(null,b.dataset.who);
+  else if((b.dataset.st==="ok"||b.dataset.st==="no")&&r)api({action:"st_appr",id:r.id,ok:b.dataset.st==="ok"}).then(j=>{Object.assign(r,j.item);lsSet("ssob-st",ST);stPaint();toast(b.dataset.st==="ok"?"Погоджено":"Відхилено")}).catch(stErr);
   else if(b.dataset.st==="del"&&r&&confirm("Видалити відмітку «"+ST_K[r.kind][0]+"», "+period(r)+"?"))stDel(r.id).then(()=>toast("Видалено")).catch(stErr)});
 
 /* ---- відмальовка ---- */
-const stRow=(r,canEdit)=>`<div class="st-item"><div><b>${esc(ST_K[r.kind][0])}</b>${r.kind==="zal"?" — "+esc(r.where||""):""}<span>${esc(period(r))}${r.note?" · "+esc(r.note):""}</span></div>${canEdit?`<div class="st-ib">${stLead()?`<button class="btn sm" type="button" data-st="edit" data-id="${esc(r.id)}">Змінити</button>`:""}<button class="btn sm" type="button" data-st="del" data-id="${esc(r.id)}">Видалити</button></div>`:""}</div>`;
+const stRow=(r,canEdit)=>`<div class="st-item"><div><b>${esc(ST_K[r.kind][0])}</b>${r.kind==="zal"?" — "+esc(r.where||""):""}${apTag(r)}<span>${esc(period(r))}${r.note?" · "+esc(r.note):""}</span></div>${canEdit?`<div class="st-ib">${stLead()?`<button class="btn sm" type="button" data-st="edit" data-id="${esc(r.id)}">Змінити</button>`:""}<button class="btn sm" type="button" data-st="del" data-id="${esc(r.id)}">Видалити</button></div>`:""}</div>`;
 function stPaint(){if(!$("v-absent"))return;const me=stMe(),lead=stLead(),day=today();
-  const nowR=stOf(me,day);$("st-now").innerHTML=nowR&&nowR.kind!=="zal"?`<span class="tag n">${esc(ST_K[nowR.kind][0])}</span> ${esc(period(nowR))}`:`<span class="tag y">На роботі</span>`;
-  const open=ST.items.find(r=>r.who===me&&r.kind==="likarn"&&!r.to);$("st-sick").textContent=open?"Закрити лікарняний":"Відкрити лікарняний";
+  const nowR=stOf(me,day),wait=ST.items.find(r=>r.who===me&&r.appr==="pending"&&(!r.to||r.to>=day));$("st-now").innerHTML=(nowR&&nowR.kind!=="zal"?`<span class="tag n">${esc(ST_K[nowR.kind][0])}</span> ${esc(period(nowR))}`:`<span class="tag y">На роботі</span>`)+(wait?`<br><span class="tag st-wait">⏳ ${esc(ST_K[wait.kind][0])} — очікує погодження керівника</span>`:"");
+  const open=ST.items.find(r=>r.who===me&&r.kind==="likarn"&&!r.to&&r.appr!=="rejected");$("st-sick").textContent=open?"Закрити лікарняний":"Відкрити лікарняний";
   const mine=ST.items.filter(r=>r.who===me&&r.kind!=="zal").sort((a,b)=>b.from.localeCompare(a.from)).slice(0,12);
   $("st-mine").innerHTML=mine.length?mine.map(r=>stRow(r,lead||r.by===me)).join(""):'<p class="hint">Відміток немає — ви рахуєтеся на роботі.</p>';
   // заклади
@@ -2181,8 +2186,8 @@ function stPaint(){if(!$("v-absent"))return;const me=stMe(),lead=stLead(),day=to
     if(!$("stl-kind").options.length)$("stl-kind").innerHTML=ST_PERSON.map(k=>`<option value="${k}">${esc(ST_K[k][0])}</option>`).join("");
     if(!$("stl-date").value)$("stl-date").value=addDays(day,1);
     const d=$("stl-date").value;let ab=0;
-    $("stl-body").innerHTML=stStaff().map(p=>{const r=stOf(p.fio,d);if(r&&r.kind!=="zal")ab++;
-      return`<tr><td data-l="Працівник">${esc(p.fio)}</td><td data-l="Стан">${r?`<span class="tag ${r.kind==="zal"?"y":"n"}">${esc(r.kind==="zal"?"Залучення: "+(r.where||""):ST_K[r.kind][0])}</span>`:'<span class="tag y">на роботі</span>'}</td><td data-l="Період">${r?esc(period(r)):""}</td><td>${r?`<button class="btn sm" type="button" data-st="edit" data-id="${esc(r.id)}">Змінити</button>`:`<button class="btn sm" type="button" data-st="set" data-who="${esc(p.fio)}">Поставити</button>`}</td></tr>`}).join("");
+    $("stl-body").innerHTML=stStaff().map(p=>{const r=stOf(p.fio,d);if(r&&r.kind!=="zal")ab++;const w=ST.items.find(x=>x.who===p.fio&&x.appr==="pending"&&covers(x,d));
+      return`<tr><td data-l="Працівник">${esc(p.fio)}</td><td data-l="Стан">${r?`<span class="tag ${r.kind==="zal"?"y":"n"}">${esc(r.kind==="zal"?"Залучення: "+(r.where||""):ST_K[r.kind][0])}</span>`:'<span class="tag y">на роботі</span>'}</td><td data-l="Період">${r?esc(period(r)):""}${w?`<div class="st-req"><span class="tag st-wait">⏳ запит: ${esc(ST_K[w.kind][0])}, ${esc(period(w))}</span><button class="btn sm" type="button" data-st="ok" data-id="${esc(w.id)}">✅ Погодити</button><button class="btn sm" type="button" data-st="no" data-id="${esc(w.id)}">❌ Відхилити</button></div>`:""}</td><td>${r?`<button class="btn sm" type="button" data-st="edit" data-id="${esc(r.id)}">Змінити</button>`:`<button class="btn sm" type="button" data-st="set" data-who="${esc(p.fio)}">Поставити</button>`}</td></tr>`}).join("");
     $("stl-sub").textContent=ua(d)+": на роботі "+(stStaff().length-ab)+" з "+stStaff().length+", відсутні "+ab}
   // залучення
   if(!$("zl-month").value)$("zl-month").value=day.slice(0,7);if(!$("zl-date").value)$("zl-date").value=day;
