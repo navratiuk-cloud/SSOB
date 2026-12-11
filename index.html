@@ -88,6 +88,7 @@ button{cursor:pointer}
       <a href="#protocols" data-v="protocols">Журнал протоколів<span class="n" id="n-prot">0</span></a>
       <a href="#absent" data-v="absent">Відсутність і табель</a>
       <a href="#zal" data-v="zal">Залучення</a>
+      <a href="#ref" data-v="ref">Довідка</a>
       <a href="#history" data-v="history">Історія та підсумки</a>
       <a href="#team" data-v="team" id="tab-team" class="hidden">Зведення інспекторів</a>
     </nav>
@@ -258,6 +259,7 @@ textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical;line-h
 <main class="wrap">
 <section id="v-report" class="grid">
   <div class="st-banner hidden" id="st-banner" role="status"></div>
+  <div class="st-banner hidden" id="st-bd" role="status"></div>
   <div>
     <div id="blocks"></div>
 
@@ -1000,6 +1002,21 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
     <div class="sec tbl"><table class="stack"><thead><tr><th>Дата</th><th>Хто</th><th>Куди</th><th>Поза ЗЗСО</th><th></th></tr></thead><tbody id="zl-body"></tbody></table><div id="zl-empty" class="empty hidden">За цей місяць залучень немає.</div></div>
   </div>
 </section>
+<section id="v-ref" class="hidden">
+  <div class="head2">
+    <div><h2>Довідка</h2><p id="rf-sub">Законодавство, алгоритми дій, фабули, контакти. Працює без інтернету.</p></div>
+    <div class="flt"><button class="btn" id="rf-reload" type="button">Оновити</button></div>
+  </div>
+  <input class="in rf-q" id="rf-q" type="search" placeholder="Пошук: стаття, слово, телефон…" aria-label="Пошук у довідці" autocomplete="off">
+  <div class="rf-tabs" role="tablist" id="rf-tabs">
+    <button type="button" role="tab" data-t="law" aria-selected="true">Законодавство</button>
+    <button type="button" role="tab" data-t="alg" aria-selected="false">Алгоритми</button>
+    <button type="button" role="tab" data-t="fab" aria-selected="false">Фабули</button>
+    <button type="button" role="tab" data-t="con" aria-selected="false">Контакти</button>
+  </div>
+  <p class="note" id="rf-msg"></p>
+  <div id="rf-body"></div>
+</section>
 </main>
 
 <div class="mbar" id="mbar"><div class="t"><b id="m-ev">0</b> заходів · <b id="m-pr">0</b> прот.</div><div style="display:flex;gap:8px"><button class="btn sm" id="m-copy" type="button">Копіювати</button><button class="btn sm pri" id="m-save" type="button">ПОДАТИ ЗВІТ</button></div></div>
@@ -1090,6 +1107,36 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 .tb-legend{font-size:12px;color:var(--mute);line-height:1.6;margin:10px 0 0}
 .tag.st-wait{background:#fff2cc;color:#7a5200}
 .st-req{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.rf-q{width:100%;margin:4px 0 12px;height:48px;font-size:16px}
+.rf-tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.rf-tabs button{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:20px;padding:8px 16px;font-size:15px}
+.rf-tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.rf-g{font-weight:600;font-size:14px;color:var(--mute);margin:18px 0 6px}
+.rf-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.rf-card>summary{cursor:pointer;padding:12px 14px;list-style:none;font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.rf-card>summary::-webkit-details-marker{display:none}
+.rf-card>summary small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+.rf-card .rf-in{padding:0 14px 14px;font-size:15px}
+.rf-card .rf-in p{margin:6px 0}
+.rf-st{flex:none;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--blue2);color:var(--blueink)}
+.rf-st.bad{background:var(--redbg);color:var(--red)}
+.rf-art{border-top:1px solid var(--line);padding:8px 0}
+.rf-art summary{cursor:pointer;font-size:14px;font-weight:600}
+.rf-art div{white-space:pre-wrap;font-size:14px;margin-top:6px;line-height:1.5}
+.rf-steps{margin:6px 0 0;padding-left:0;list-style:none}
+.rf-steps li{padding:6px 0;border-top:1px solid var(--line);white-space:pre-wrap}
+.rf-steps li.warn{color:var(--red);font-weight:600}
+.rf-call{display:inline-block;margin:4px 6px 0 0;padding:6px 12px;border-radius:16px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+.rf-fld{display:grid;gap:8px;margin:8px 0}
+.rf-fld label{font-size:13px;color:var(--mute);display:grid;gap:3px}
+.rf-fld .in{height:42px}
+.rf-prev{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:12px;font-size:14px;line-height:1.55}
+.rf-prev mark{background:#ffe38a;color:#000;border-radius:3px;padding:0 2px}
+.rf-con{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rf-con span{display:block;font-size:13px;color:var(--mute)}
+.rf-hit{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.rf-hit b{display:block;font-size:13px;color:var(--blueink)}
+.rf-hit mark{background:#ffe38a;color:#000;padding:0 1px}
 .lg-card .in::placeholder{letter-spacing:normal;font-size:17px}
 /* Новорічне оформлення шапки (1 грудня — 15 січня) */
 .top{position:relative;overflow:hidden}
@@ -2162,7 +2209,7 @@ $("tm-sync").addEventListener("click",()=>syncSheet(false));
 
 /* ================= навігація, термін ================= */
 function refreshLists(){paintJournal();paintHistory();paintDovs()}
-const VIEWS=["report","events","protocols","history","team","mat","absent","zal"];
+const VIEWS=["report","events","protocols","history","team","mat","absent","zal","ref"];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"report";VIEWS.forEach(x=>$("v-"+x).classList.toggle("hidden",x!==v));document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});$("mbar").style.display=v==="report"?"":"none"}
 window.addEventListener("hashchange",route);
 function tick(){const n=new Date(),e=$("deadline");if(!e)return;if(cur.date!==today()){e.textContent="Звіт за "+ua(cur.date);e.classList.remove("late");return}
@@ -2185,10 +2232,10 @@ const ST_K={
   likarn:["Лікарняний","Л"],likar_sam:["Звернення до лікаря (сам)","ЗЛ"],likar_dyt:["Звернення до лікаря (дитина)","ЗД"],
   vidp:["Відпустка","В"],dekret:["Декретна відпустка","Д"],raport:["Відсутність / вихідний по рапорту","Рп"],
   vlk:["ВЛК / профогляд","ВЛК"],zbroya:["Підсумкова перевірка / закріплення зброї","Зб"],stazh:["Стажування","Ст"],
-  ppp:["ППП (першопочаткова підготовка)","П"],spec:["Спеціалізація","Сп"],naryad:["Після добового наряду","Н"],
-  zbory:["Навчальні збори","НЗ"],trening:["Тренінг","Т"],inshi:["Інші причини (робота в РУП тощо)","І"],
+  ppp:["ППП (першопочаткова підготовка)","П"],spec:["Спеціалізація","Сп"],naryad:["Після добового чергування (вихідний)","Н"],dobove:["Добове чергування","ДЧ"],vyh:["Вихідний","Вх"],
+  zbory:["Навчальні збори","НЗ"],trening:["Тренінг (вкажіть який саме)","Т"],inshi:["Інші причини (робота в РУП тощо)","І"],
   zal:["Залучення","Зл"],dist:["Дистанційне навчання","ДН"],kanik:["Канікули","К"]};
-const ST_PERSON=["likarn","likar_sam","likar_dyt","vidp","dekret","raport","vlk","zbroya","stazh","ppp","spec","naryad","zbory","trening","inshi"];
+const ST_PERSON=["likarn","likar_sam","likar_dyt","vidp","dekret","raport","vlk","zbroya","stazh","ppp","spec","naryad","dobove","vyh","zbory","trening","inshi"];
 let ST=lsGet("ssob-st",{items:[],staff:[]});
 const stLead=()=>!!(auth&&auth.role==="керівник");
 const stMe=()=>auth&&auth.fio||"";
@@ -2206,7 +2253,7 @@ function stSave(it){return api({action:"st_save",item:it}).then(j=>{const i=ST.i
 function stDel(id){return api({action:"st_del",id}).then(()=>{ST.items=ST.items.filter(x=>x.id!==id);lsSet("ssob-st",ST);stPaint()})}
 const stErr=e=>toast(e&&e.code==="network"||e&&e.code==="timeout"?"Немає зв'язку. Спробуйте, коли з'явиться інтернет.":e&&e.code==="forbidden"?"Цей статус ставить керівник.":"Не вдалося зберегти: "+(e&&e.code||"помилка"));
 async function stLoad(){if(!auth)return;$("st-msg").textContent="Завантажую…";
-  try{const j=await api({action:"st_list"});ST={items:j.items||[],staff:(j.staff&&j.staff.length?j.staff:ST.staff)||[]};lsSet("ssob-st",ST);$("st-msg").textContent=""}
+  try{const j=await api({action:"st_list"});ST={bd:j.bd||ST.bd||[],items:j.items||[],staff:(j.staff&&j.staff.length?j.staff:ST.staff)||[]};lsSet("ssob-st",ST);$("st-msg").textContent=""}
   catch(e){$("st-msg").textContent="Немає зв'язку з сервером: показую збережене на телефоні."}
   stPaint()}
 function chipVal(box){const b=$(box).querySelector("[aria-pressed=true]");return b?b.dataset.k:""}
@@ -2242,7 +2289,7 @@ $("stl-new").addEventListener("click",()=>stOpenLead(null));
 $("stl-cancel").addEventListener("click",()=>$("st-f-lead").classList.add("hidden"));
 $("stl-del").addEventListener("click",()=>{const id=$("stl-id").value;if(!id||!confirm("Видалити цю відмітку?"))return;stDel(id).then(()=>{$("st-f-lead").classList.add("hidden");toast("Видалено")}).catch(stErr)});
 $("st-f-lead").addEventListener("submit",e=>{e.preventDefault();const from=$("stl-from").value,to=$("stl-to").value;if(!from){toast("Вкажіть дату початку");return}if(to&&to<from){toast("Кінцева дата раніша за початкову");return}
-  const it={kind:$("stl-kind").value,who:$("stl-who").value,from,to,note:$("stl-note").value.trim()};const id=$("stl-id").value;if(id)it.id=id;
+  if(["trening"].includes($("stl-kind").value)&&!$("stl-note").value.trim()){toast("Вкажіть у примітці, який саме тренінг");return}const it={kind:$("stl-kind").value,who:$("stl-who").value,from,to,note:$("stl-note").value.trim()};const id=$("stl-id").value;if(id)it.id=id;
   stSave(it).then(()=>{$("st-f-lead").classList.add("hidden");toast("Збережено")}).catch(stErr)});
 $("stl-date").addEventListener("change",stPaint);
 $("st-reload").addEventListener("click",stLoad);
@@ -2318,7 +2365,82 @@ const _stPT=paintTeam;paintTeam=function(){_stPT();if(!stLead())return;const day
   [...$("tm-body").rows].forEach((tr,i)=>{const s=SCHOOLS[i];if(!s)return;const td=tr.cells[2];if(!td||!td.querySelector(".tag.n"))return;
     const p=ST.staff.find(x=>x.school===s[3]);const r=p&&stOf(p.fio,day);if(r&&r.kind!=="zal")td.innerHTML=`<span class="tag st-ab">${esc(ST_K[r.kind][0])}</span>`})};
 
-window.addEventListener("hashchange",()=>{if(/^#(absent|zal)$/.test(location.hash))stPaint()});
+/* Дні народження на головній */
+function bdPaint(){const b=$("st-bd");if(!b)return;const bd=(ST&&ST.bd)||[];const t=new Date(),y=t.getFullYear();
+  const day=(m,d)=>{let x=new Date(y,m-1,d);if(x<new Date(y,t.getMonth(),t.getDate()))x=new Date(y+1,m-1,d);return Math.round((x-new Date(y,t.getMonth(),t.getDate()))/864e5)};
+  const near=bd.map(p=>({p,k:day(p.m,p.d)})).filter(x=>x.k<=14).sort((a,b)=>a.k-b.k);
+  b.classList.toggle("hidden",!near.length);
+  b.innerHTML=near.length?"<b>Дні народження</b>"+near.map(x=>`<div>${x.k===0?"Сьогодні":x.k===1?"Завтра":"Через "+x.k+" дн. ("+String(x.p.d).padStart(2,"0")+"."+String(x.p.m).padStart(2,"0")+")"} — ${esc(x.p.n)}</div>`).join(""):""}
+setTimeout(bdPaint,0);const _stL=stLoad;stLoad=async function(){await _stL();bdPaint()};
+
+window.addEventListener("hashchange",()=>{if(/^#(absent|zal)$/.test(location.hash))stPaint();if(location.hash==="#ref")rfShow()});
+/* ================= Довідка ================= */
+let RF=lsGet("ssob-ref",null),rfTab="law",rfBusy=false;
+const rfEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rfHl=(s,q)=>{s=rfEsc(s);if(!q)return s;const e=rfEsc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return s.replace(new RegExp("("+e+")","gi"),"<mark>$1</mark>")};
+const rfTel=s=>rfEsc(s).replace(/(^|[^\d])(10[1-4]|112|116 111|15 47|0 800 \d{3} \d{3})(?!\d)/g,(m,a,n)=>a+'<a class="rf-call" href="tel:'+n.replace(/ /g,"")+'">'+n+'</a>');
+const rfGroups=(arr,key)=>{const o=[];const m={};arr.forEach(x=>{const g=x[key]||"Інше";if(!m[g]){m[g]=[];o.push([g,m[g]])}m[g].push(x)});return o};
+async function rfLoad(force){
+  if(rfBusy)return;rfBusy=true;const msg=$("rf-msg");
+  try{const j=await api({action:"ref_get",ver:force?"":(RF&&RF.ver)||""});
+    if(!j.same){RF={ver:j.ver,data:j.data,at:new Date().toISOString()};lsSet("ssob-ref",RF)}
+    else if(RF){RF.at=new Date().toISOString();lsSet("ssob-ref",RF)}
+    msg.textContent=""}
+  catch(e){msg.textContent=RF?"Немає зв'язку — показую збережену копію від "+new Date(RF.at).toLocaleDateString("uk-UA")+".":"Довідка ще не завантажена. Відкрийте її раз із інтернетом — далі працюватиме без нього."}
+  finally{rfBusy=false;rfPaint()}}
+function rfLaw(q){
+  const d=RF.data;let h="";
+  if(q.length>=3){const ql=q.toLowerCase();let n=0;
+    d.docs.forEach(doc=>{(d.texts[doc.id]||[]).forEach(a=>{if(n>=40)return;const hay=(a.t+" "+a.x).toLowerCase(),i=hay.indexOf(ql);if(i<0)return;n++;
+      const full=a.t+" "+a.x,s=Math.max(0,i-60);h+='<div class="rf-hit"><b>'+rfEsc(doc.n.replace(/ —.*/,""))+" · "+rfEsc(a.k)+"</b>"+rfHl((s?"…":"")+full.slice(s,s+260)+"…",q)+"</div>"})});
+    return h||'<p class="note">Нічого не знайдено в збережених статтях.</p>'}
+  rfGroups(d.docs,"g").forEach(([g,list])=>{h+='<div class="rf-g">'+rfEsc(g)+"</div>";
+    list.forEach(doc=>{const arts=d.texts[doc.id]||[];
+      h+='<details class="rf-card"><summary><span>'+rfEsc(doc.n)+"<small>"+rfEsc(doc.a)+"</small></span>"+(doc.ok?'<span class="rf-st">'+rfEsc(doc.red&&doc.red!=="—"?doc.red:"актуально")+"</span>":'<span class="rf-st bad">оновлюється</span>')+'</summary><div class="rf-in">';
+      if(doc.id)h+='<p><a href="https://zakon.rada.gov.ua/laws/show/'+encodeURIComponent(doc.id)+'" target="_blank" rel="noopener">Повний текст на zakon.rada.gov.ua ↗</a></p>';
+      if(!arts.length)h+='<p class="note">Текст ще не завантажено. Він підтягнеться вночі.</p>';
+      arts.forEach(a=>{h+='<details class="rf-art"><summary>'+rfEsc(a.k+(a.t?". "+a.t:""))+"</summary><div>"+rfEsc(a.x)+"</div></details>"});
+      h+="</div></details>"})});
+  return h}
+function rfAlg(q){
+  const ql=q.toLowerCase();let h="";
+  const list=RF.data.algos.filter(a=>!ql||(a.n+" "+a.x+" "+a.g).toLowerCase().includes(ql));
+  if(!list.length)return '<p class="note">Нічого не знайдено.</p>';
+  rfGroups(list,"g").forEach(([g,l])=>{h+='<div class="rf-g">'+rfEsc(g)+"</div>";
+    l.forEach(a=>{h+='<details class="rf-card"'+(ql?" open":"")+"><summary><span>"+rfHl(a.n,q)+"</span></summary><div class=\"rf-in\"><ul class=\"rf-steps\">"+a.x.split("\n").filter(Boolean).map(s=>'<li'+(s.startsWith("⚠️")?' class="warn"':"")+">"+rfHl(s,q)+"</li>").join("")+"</ul>"+
+      (a.c?'<p><b>Кого викликати:</b> '+rfTel(a.c)+"</p>":"")+(a.s?'<p class="note">Джерело: '+rfEsc(a.s)+"</p>":"")+"</div></details>"})});
+  return h}
+function rfFab(q){
+  const ql=q.toLowerCase();const list=RF.data.fabs.filter(f=>!ql||(f.a+" "+f.w+" "+f.x).toLowerCase().includes(ql));
+  if(!list.length)return '<p class="note">Нічого не знайдено.</p>';
+  return rfGroups(list,"g").map(([g,l])=>'<div class="rf-g">'+rfEsc(g)+"</div>"+l.map(f=>{const i=RF.data.fabs.indexOf(f);
+    return '<details class="rf-card" data-i="'+i+'"><summary><span>'+rfHl(f.a,q)+(f.w?"<small>"+rfEsc(f.w)+"</small>":"")+"</span></summary><div class=\"rf-in\" id=\"rf-f"+i+"\"></div></details>"}).join("")).join("")}
+function rfFabOpen(det){
+  const i=+det.dataset.i,f=RF.data.fabs[i],box=det.querySelector(".rf-in");if(box.dataset.on)return;box.dataset.on=1;
+  const names=[...new Set((f.x.match(/\[[^\]]+\]/g)||[]))];
+  box.innerHTML=(f.r?'<p class="note">'+rfEsc(f.r)+"</p>":"")+'<div class="rf-fld">'+names.map((n,k)=>'<label>'+rfEsc(n.slice(1,-1))+'<input class="in" data-k="'+k+'" placeholder="'+rfEsc(n.slice(1,-1))+'"></label>').join("")+'</div><div class="rf-prev"></div><div class="st-acts" style="margin-top:10px"><button class="btn pri" type="button" data-cp>Копіювати текст</button></div>';
+  const prev=box.querySelector(".rf-prev");
+  const upd=()=>{let t=rfEsc(f.x);names.forEach((n,k)=>{const v=box.querySelector('[data-k="'+k+'"]').value.trim();t=t.split(rfEsc(n)).join(v?rfEsc(v):"<mark>"+rfEsc(n)+"</mark>")});prev.innerHTML=t};
+  box.addEventListener("input",upd);upd();
+  box.querySelector("[data-cp]").onclick=async()=>{const txt=prev.textContent;try{await navigator.clipboard.writeText(txt);toast("Фабулу скопійовано")}catch(e){const r=document.createRange();r.selectNodeContents(prev);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Виділено — натисніть «Копіювати»")}}}
+function rfCon(q){
+  const ql=q.toLowerCase();const list=RF.data.cons.filter(c=>!ql||(c.n+" "+c.p+" "+c.f+" "+c.t+" "+c.g+" "+c.ad).toLowerCase().includes(ql));
+  if(!list.length)return '<p class="note">Нічого не знайдено.</p>';
+  return rfGroups(list,"g").map(([g,l])=>'<div class="rf-g">'+rfEsc(g)+"</div>"+'<div class="sec" style="padding:2px 14px;margin-bottom:8px">'+l.map(c=>'<div class="rf-con"><div>'+rfHl(c.n,q)+"<span>"+rfEsc([c.p,c.f,c.ad].filter(Boolean).join(" · "))+"</span></div>"+(c.t?'<a class="rf-call" href="tel:'+rfEsc(c.t.replace(/[^\d+]/g,""))+'">'+rfEsc(c.t)+"</a>":'<span>номер не вказано</span>')+"</div>").join("")+"</div>").join("")}
+function rfPaint(){
+  const body=$("rf-body");if(!RF||!RF.data){body.innerHTML="";return}
+  const q=$("rf-q").value.trim();
+  body.innerHTML=({law:rfLaw,alg:rfAlg,fab:rfFab,con:rfCon})[rfTab](q);
+  document.querySelectorAll("#rf-tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===rfTab));
+  if(rfTab==="fab")body.querySelectorAll("details.rf-card").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)rfFabOpen(d)}));
+  if(RF.data.city)$("rf-sub").textContent="Законодавство, алгоритми дій, фабули, контакти. Місто для фабул: "+RF.data.city+". Працює без інтернету."}
+function rfInit(){
+  if(rfInit.done)return;rfInit.done=1;
+  $("rf-tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rfTab=b.dataset.t;rfPaint()});
+  $("rf-q").addEventListener("input",()=>{clearTimeout(rfInit.t);rfInit.t=setTimeout(rfPaint,200)});
+  $("rf-reload").onclick=()=>rfLoad(true)}
+function rfShow(){rfInit();rfPaint();if(navigator.onLine!==false&&(!RF||Date.now()-new Date(RF.at||0)>6*3600e3))rfLoad(false);else if(!RF)rfLoad(false)}
+addEventListener("load",()=>{if(location.hash==="#ref")rfShow()});
 /* ================= Застосунок: сервер, вхід, черга ================= */
 const API="https://script.google.com/macros/s/AKfycbzey_Gh8YFv4uOpD_2OeHY35u_9f0Bo2VV3Y91NWtlA6Ug97TXiCZrUGElxNCwip7PJvg/exec";
 let auth=lsGet("ssob-auth",null);
