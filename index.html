@@ -2270,7 +2270,7 @@ const ST_K={
   zal:["Залучення","Зл"],dist:["Дистанційне навчання","ДН"],kanik:["Канікули","К"]};
 const ST_PERSON=["likarn","likar_sam","likar_dyt","vidp","dekret","raport","vlk","zbroya","stazh","ppp","spec","naryad","dobove","vyh","zbory","trening","inshi"];
 let ST=lsGet("ssob-st",{items:[],staff:[]});
-const stLead=()=>!!(auth&&auth.role==="керівник");
+const stLead=()=>!!(auth&&(auth.role==="керівник"||auth.role==="адмін"));
 const stMe=()=>auth&&auth.fio||"";
 const stSchoolName=()=>auth&&auth.school||"";
 const shortFio=f=>{const p=String(f||"").trim().split(/\s+/);return p.length>1?p[0]+" "+p[1][0]+".":String(f||"")};
