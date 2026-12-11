@@ -2386,7 +2386,7 @@ async function rfLoad(force){
     if(!j.same){RF={ver:j.ver,data:j.data,at:new Date().toISOString()};lsSet("ssob-ref",RF)}
     else if(RF){RF.at=new Date().toISOString();lsSet("ssob-ref",RF)}
     msg.textContent=""}
-  catch(e){msg.textContent=RF?"Немає зв'язку — показую збережену копію від "+new Date(RF.at).toLocaleDateString("uk-UA")+".":"Довідка ще не завантажена. Відкрийте її раз із інтернетом — далі працюватиме без нього."}
+  catch(e){const er=" ("+String(e&&e.message||e).slice(0,120)+")";msg.textContent=(RF?"Немає зв'язку — показую збережену копію від "+new Date(RF.at).toLocaleDateString("uk-UA")+".":"Довідка ще не завантажена. Відкрийте її раз із інтернетом — далі працюватиме без нього.")+er}
   finally{rfBusy=false;rfPaint()}}
 function rfLaw(q){
   const d=RF.data;let h="";
@@ -2428,7 +2428,9 @@ function rfCon(q){
   if(!list.length)return '<p class="note">Нічого не знайдено.</p>';
   return rfGroups(list,"g").map(([g,l])=>'<div class="rf-g">'+rfEsc(g)+"</div>"+'<div class="sec" style="padding:2px 14px;margin-bottom:8px">'+l.map(c=>'<div class="rf-con"><div>'+rfHl(c.n,q)+"<span>"+rfEsc([c.p,c.f,c.ad].filter(Boolean).join(" · "))+"</span></div>"+(c.t?'<a class="rf-call" href="tel:'+rfEsc(c.t.replace(/[^\d+]/g,""))+'">'+rfEsc(c.t)+"</a>":'<span>номер не вказано</span>')+"</div>").join("")+"</div>").join("")}
 function rfPaint(){
-  const body=$("rf-body");if(!RF||!RF.data){body.innerHTML="";return}
+  const body=$("rf-body");
+  document.querySelectorAll("#rf-tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===rfTab));
+  if(!RF||!RF.data){body.innerHTML='<p class="note">Дані довідки ще не завантажено. Натисніть «Оновити» вгорі або перевірте інтернет.</p>';return}
   const q=$("rf-q").value.trim();
   body.innerHTML=({law:rfLaw,alg:rfAlg,fab:rfFab,con:rfCon})[rfTab](q);
   document.querySelectorAll("#rf-tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===rfTab));
