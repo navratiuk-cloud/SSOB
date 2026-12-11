@@ -89,6 +89,7 @@ button{cursor:pointer}
       <a href="#absent" data-v="absent">Відсутність і табель</a>
       <a href="#zal" data-v="zal">Залучення</a>
       <a href="#ref" data-v="ref">Довідка</a>
+      <a href="#admin" data-v="admin" id="tab-admin" class="hidden">Адміністратор</a>
       <a href="#history" data-v="history">Історія та підсумки</a>
       <a href="#team" data-v="team" id="tab-team" class="hidden">Зведення інспекторів</a>
     </nav>
@@ -1017,6 +1018,20 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
   <p class="note" id="rf-msg"></p>
   <div id="rf-body"></div>
 </section>
+<section id="v-admin" class="hidden">
+  <div class="head2">
+    <div><h2>Панель адміністратора</h2><p>Інспектори, хто подав звіт, історія, статистика, технічні роботи.</p></div>
+  </div>
+  <div class="rf-tabs" role="tablist" id="ad-tabs">
+    <button type="button" role="tab" data-t="today" aria-selected="true">Сьогодні</button>
+    <button type="button" role="tab" data-t="users" aria-selected="false">Інспектори</button>
+    <button type="button" role="tab" data-t="hist" aria-selected="false">Історія</button>
+    <button type="button" role="tab" data-t="stat" aria-selected="false">Статистика</button>
+    <button type="button" role="tab" data-t="svc" aria-selected="false">Сервіс</button>
+  </div>
+  <p class="note" id="ad-msg"></p>
+  <div id="ad-body"></div>
+</section>
 </main>
 
 <div class="mbar" id="mbar"><div class="t"><b id="m-ev">0</b> заходів · <b id="m-pr">0</b> прот.</div><div style="display:flex;gap:8px"><button class="btn sm" id="m-copy" type="button">Копіювати</button><button class="btn sm pri" id="m-save" type="button">ПОДАТИ ЗВІТ</button></div></div>
@@ -1137,6 +1152,24 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 .rf-hit{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .rf-hit b{display:block;font-size:13px;color:var(--blueink)}
 .rf-hit mark{background:#ffe38a;color:#000;padding:0 1px}
+.ad-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:6px;flex-wrap:wrap}
+.ad-row b{font-size:15px}.ad-row small{display:block;color:var(--mute);font-size:13px}
+.ad-act{display:flex;gap:6px;flex-wrap:wrap}
+.ad-tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:10px;background:var(--blue2);color:var(--blueink)}
+.ad-tag.miss{background:var(--redbg);color:var(--red)}.ad-tag.abs{background:#fff3cd;color:#7a5b00}
+.ad-sum{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.ad-sum div{flex:1 1 90px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ad-sum b{display:block;font-size:22px}.ad-sum span{font-size:13px;color:var(--mute)}
+.ad-form{display:grid;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.ad-form .in{width:100%;min-height:44px;font-size:16px}
+.ad-flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.ad-flt .in{flex:1 1 130px;min-height:44px;font-size:16px}
+.ad-code{background:#e8f5e9;border:2px solid #2e7d32;border-radius:12px;padding:14px;margin-bottom:12px;font-size:15px}
+.ad-code b{font-size:30px;letter-spacing:4px;display:block;margin:6px 0}
+.ad-bar{height:10px;background:var(--blue);border-radius:5px;min-width:2px}
+.ad-tbl{width:100%;border-collapse:collapse;font-size:14px}.ad-tbl td,.ad-tbl th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+#maint{position:fixed;inset:0;z-index:9999;background:var(--paper,#fff);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+#maint div{max-width:420px}#maint h2{margin:0 0 10px}
+#ann{background:#fff3cd;color:#5c4400;padding:10px 14px;font-size:15px;text-align:center;border-bottom:1px solid #e6d18a}
 .lg-card .in::placeholder{letter-spacing:normal;font-size:17px}
 /* Новорічне оформлення шапки (1 грудня — 15 січня) */
 .top{position:relative;overflow:hidden}
@@ -2209,7 +2242,7 @@ $("tm-sync").addEventListener("click",()=>syncSheet(false));
 
 /* ================= навігація, термін ================= */
 function refreshLists(){paintJournal();paintHistory();paintDovs()}
-const VIEWS=["report","events","protocols","history","team","mat","absent","zal","ref"];
+const VIEWS=["report","events","protocols","history","team","mat","absent","zal","ref","admin"];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"report";VIEWS.forEach(x=>$("v-"+x).classList.toggle("hidden",x!==v));document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});$("mbar").style.display=v==="report"?"":"none"}
 window.addEventListener("hashchange",route);
 function tick(){const n=new Date(),e=$("deadline");if(!e)return;if(cur.date!==today()){e.textContent="Звіт за "+ua(cur.date);e.classList.remove("late");return}
@@ -2373,7 +2406,7 @@ function bdPaint(){const b=$("st-bd");if(!b)return;const bd=(ST&&ST.bd)||[];cons
   b.innerHTML=near.length?"<b>Дні народження</b>"+near.map(x=>`<div>${x.k===0?"Сьогодні":x.k===1?"Завтра":"Через "+x.k+" дн. ("+String(x.p.d).padStart(2,"0")+"."+String(x.p.m).padStart(2,"0")+")"} — ${esc(x.p.n)}</div>`).join(""):""}
 setTimeout(bdPaint,0);const _stL=stLoad;stLoad=async function(){await _stL();bdPaint()};
 
-window.addEventListener("hashchange",()=>{if(/^#(absent|zal)$/.test(location.hash))stPaint();if(location.hash==="#ref")rfShow()});
+window.addEventListener("hashchange",()=>{if(/^#(absent|zal)$/.test(location.hash))stPaint();if(location.hash==="#ref")rfShow();if(location.hash==="#admin")adShow()});
 /* ================= Довідка ================= */
 let RF=lsGet("ssob-ref",null),rfTab="law",rfBusy=false;
 const rfEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2443,12 +2476,104 @@ function rfInit(){
   $("rf-reload").onclick=()=>rfLoad(true)}
 function rfShow(){rfInit();rfPaint();if(navigator.onLine!==false&&(!RF||Date.now()-new Date(RF.at||0)>6*3600e3))rfLoad(false);else if(!RF)rfLoad(false)}
 addEventListener("load",()=>{if(location.hash==="#ref")rfShow()});
+/* ================= Панель адміністратора ================= */
+let AD={tab:"today",users:[],hist:[]};
+const adIs=()=>!!(auth&&(auth.role==="керівник"||auth.role==="адмін"));
+const adMsg=t=>{$("ad-msg").textContent=t||""};
+const adErr=e=>adMsg(e&&e.code==="forbidden"?"Немає доступу.":e&&e.code==="network"?"Немає зв'язку з сервером.":e&&e.code==="exists"?"Інспектор із таким ПІБ уже є.":e&&e.code==="self"?"Себе вимкнути не можна.":"Помилка: "+(e&&(e.info&&e.info.message||e.code)||e));
+const adCsv=(name,rows)=>{const q=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';const b=new Blob(["﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+function adShow(){if(!adIs()){$("ad-body").innerHTML='<p class="note">Немає доступу.</p>';return}adInit();adTab(AD.tab)}
+function adInit(){if(adInit.done)return;adInit.done=1;
+  $("ad-tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)adTab(b.dataset.t)});
+  $("ad-body").addEventListener("click",adClick)}
+function adTab(t){AD.tab=t;document.querySelectorAll("#ad-tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));adMsg("");
+  ({today:adToday,users:adUsers,hist:adHist,stat:adStat,svc:adSvc})[t]()}
+const adDay=d=>d.toISOString().slice(0,10);
+/* --- Сьогодні --- */
+async function adToday(date){const body=$("ad-body");body.innerHTML="Завантажую…";
+  try{const j=await api({action:"adm_today",date:date||today()});
+    const ok=j.list.filter(x=>x.state==="ok"),miss=j.list.filter(x=>x.state==="miss"),ab=j.list.filter(x=>x.state==="abs");
+    const row=x=>`<div class="ad-row"><div><b>${esc(x.short||x.fio)}</b><small>${esc(x.school||"")}</small></div>${x.state==="ok"?'<span class="ad-tag">подав</span>':x.state==="abs"?`<span class="ad-tag abs">${esc((ST_K[x.kind]||[x.kind])[0])}${x.note?": "+esc(x.note):""}</span>`:'<span class="ad-tag miss">не подав</span>'}</div>`;
+    body.innerHTML=`<div class="ad-flt"><input class="in" type="date" id="ad-d" value="${esc(j.date)}"><button class="btn" data-ad="today-go" type="button">Показати</button></div>
+    <div class="ad-sum"><div><b>${ok.length}</b><span>подали</span></div><div><b style="color:var(--red)">${miss.length}</b><span>не подали</span></div><div><b>${ab.length}</b><span>відсутні</span></div></div>`+
+    miss.map(row).join("")+ab.map(row).join("")+ok.map(row).join("")}
+  catch(e){body.innerHTML="";adErr(e)}}
+/* --- Інспектори --- */
+async function adUsers(){const body=$("ad-body");body.innerHTML="Завантажую…";
+  try{const j=await api({action:"adm_users"});AD.users=j.users;adUsersPaint()}catch(e){body.innerHTML="";adErr(e)}}
+function adUsersPaint(){const q=($("ad-uq")&&$("ad-uq").value||"").toLowerCase();
+  const l=AD.users.filter(u=>!q||(u.fio+" "+u.school).toLowerCase().includes(q));
+  $("ad-body").innerHTML=`<details class="ad-form"><summary><b>Додати інспектора</b></summary><input class="in" id="ad-nf" placeholder="ПІБ повністю" autocomplete="off"><input class="in" id="ad-ns" placeholder="Заклад освіти" autocomplete="off"><input class="in" id="ad-np" placeholder="Телефон (необов'язково)" autocomplete="off" inputmode="tel"><button class="btn primary" data-ad="new" type="button">Створити й показати код</button></details>
+  <div id="ad-code"></div><input class="in" id="ad-uq" type="search" placeholder="Пошук" value="${esc(q)}" style="width:100%;min-height:44px;font-size:16px;margin-bottom:8px">`+
+  l.map(u=>`<div class="ad-row"><div><b>${esc(u.fio)}</b>${u.active?"":' <span class="ad-tag miss">вимкнено</span>'}${u.role!=="інспектор"?' <span class="ad-tag">'+esc(u.role)+"</span>":""}<small>${esc(u.school||"—")}${u.phone?" · "+esc(u.phone):""}${u.last?" · був "+esc(u.last):""}</small></div>
+  <div class="ad-act"><button class="btn sm" data-ad="reset" data-f="${esc(u.fio)}" type="button">Новий код</button><button class="btn sm" data-ad="act" data-f="${esc(u.fio)}" data-on="${u.active?0:1}" type="button">${u.active?"Вимкнути":"Увімкнути"}</button><button class="btn sm" data-ad="edit" data-f="${esc(u.fio)}" type="button">Змінити</button><button class="btn sm" data-ad="role" data-f="${esc(u.fio)}" type="button">Роль</button></div></div>`).join("");
+  $("ad-uq").addEventListener("input",()=>{const p=$("ad-uq").selectionStart;adUsersPaint();$("ad-uq").focus();$("ad-uq").setSelectionRange(p,p)})}
+const adShowCode=(fio,code,what)=>{$("ad-code").innerHTML=`<div class="ad-code">${esc(what)}: <b>${esc(fio)}</b>Код доступу (покажу лише зараз, передайте його інспектору):<b>${esc(code)}</b><button class="btn sm" type="button" data-ad="copy" data-c="${esc(code)}">Скопіювати</button></div>`;$("ad-code").scrollIntoView({block:"center"})};
+/* --- Історія --- */
+async function adHist(){const t=new Date(),f=new Date(t-7*864e5);
+  if(!AD.users.length)try{AD.users=(await api({action:"adm_users"})).users}catch(e){}
+  $("ad-body").innerHTML=`<div class="ad-flt"><input class="in" type="date" id="ah-f" value="${adDay(f)}"><input class="in" type="date" id="ah-t" value="${adDay(t)}"><select class="in" id="ah-u"><option value="">Усі інспектори</option>${AD.users.map(u=>`<option>${esc(u.fio)}</option>`).join("")}</select><select class="in" id="ah-k"><option value="">Звіти й довідки</option><option value="dov">Лише довідки</option></select><button class="btn" data-ad="hist-go" type="button">Показати</button><button class="btn" data-ad="hist-csv" type="button">CSV</button></div><div id="ah-out"></div>`;adHistGo()}
+async function adHistGo(){const o=$("ah-out");o.textContent="Завантажую…";
+  try{const j=await api({action:"adm_history",from:$("ah-f").value,to:$("ah-t").value,fio:$("ah-u").value,kind:$("ah-k").value});AD.hist=j.items;
+    o.innerHTML=j.items.length?`<div style="overflow-x:auto"><table class="ad-tbl"><tr><th>Подано</th><th>Хто</th><th>Тип</th><th>Дата</th><th>Протоколів</th></tr>`+j.items.map(r=>`<tr><td>${esc(String(r.updated||"").slice(0,16).replace("T"," "))}</td><td>${esc(r.fio)}</td><td>${r.kind==="dov"?"довідка":"звіт"}</td><td>${esc(r.date||"")}</td><td>${r.prot||""}</td></tr>`).join("")+"</table></div>":'<p class="note">Нічого не знайдено.</p>'}
+  catch(e){o.textContent="";adErr(e)}}
+/* --- Статистика --- */
+async function adStat(){const t=new Date(),f=new Date(t.getFullYear(),t.getMonth(),1);
+  $("ad-body").innerHTML=`<div class="ad-flt"><input class="in" type="date" id="as-f" value="${adDay(f)}"><input class="in" type="date" id="as-t" value="${adDay(t)}"><button class="btn" data-ad="stat-go" type="button">Показати</button></div><div id="as-out"></div>`;adStatGo()}
+async function adStatGo(){const o=$("as-out");o.textContent="Рахую…";
+  try{const j=await api({action:"adm_stats",from:$("as-f").value,to:$("as-t").value});const T=j.total,mx=Math.max(1,...j.schools.map(s=>s.lessons)),dm=Math.max(1,...j.days.map(d=>d.n));
+    o.innerHTML=`<div class="ad-sum"><div><b>${T.reports}</b><span>звітів</span></div><div><b>${T.lessons}</b><span>занять</span></div><div><b>${T.students}</b><span>охоплено учнів</span></div><div><b>${T.evac}</b><span>евакуацій</span></div><div><b>${j.protocols}</b><span>протоколів</span></div><div><b>${j.dovs}</b><span>довідок</span></div></div>
+    <h3 style="font-size:15px">Заняття по днях</h3><div style="display:flex;align-items:flex-end;gap:3px;height:70px;margin-bottom:14px">${j.days.map(d=>`<div title="${esc(d.d)}: ${d.n}" style="flex:1;background:var(--blue);border-radius:3px 3px 0 0;height:${Math.max(4,d.n/dm*100)}%"></div>`).join("")||"—"}</div>
+    <h3 style="font-size:15px">По закладах</h3>`+j.schools.map(s=>`<div class="ad-row"><div style="flex:1 1 220px"><b>${esc(s.school)}</b><small>звітів ${s.reports} · охоплено ${s.students}</small><div class="ad-bar" style="width:${s.lessons/mx*100}%"></div></div><b>${s.lessons}</b></div>`).join("")}
+  catch(e){o.textContent="";adErr(e)}}
+/* --- Сервіс --- */
+async function adSvc(){const b=$("ad-body");b.textContent="Завантажую…";
+  try{const j=await api({action:"adm_cfg_get"}),m=j.maint,a=j.ann;
+    b.innerHTML=`<div class="ad-form"><b>Технічні роботи</b><p class="note">Коли ввімкнено, інспектори бачать заглушку, адміністратори працюють як завжди.</p>
+    <label><input type="checkbox" id="am-on" ${m.on?"checked":""}> Увімкнути режим технічних робіт</label>
+    <input class="in" id="am-msg" placeholder="Повідомлення для інспекторів" value="${esc(m.msg)}"><input class="in" id="am-eta" placeholder="Орієнтовний час відновлення, напр. 18:00" value="${esc(m.eta)}">
+    <button class="btn primary" data-ad="maint" type="button">Зберегти</button></div>
+    <div class="ad-form"><b>Оголошення на всіх сторінках</b><input class="in" id="an-t" placeholder="Текст (порожньо — прибрати)" value="${esc(a.text)}"><div class="ad-flt"><input class="in" type="date" id="an-f" value="${esc(a.from)}" title="Показувати з"><input class="in" type="date" id="an-e" value="${esc(a.to)}" title="Показувати до"></div><button class="btn primary" data-ad="ann" type="button">Зберегти оголошення</button></div>
+    <div class="ad-form"><b>Резервна копія таблиці</b><p class="note">${j.backup?"Остання: "+esc(j.backup):"Копій ще не було."} Копія з'являється в Google Диску власника таблиці.</p><button class="btn" data-ad="backup" type="button">Зберегти копію зараз</button></div>
+    <div class="ad-form"><b>Журнал дій адміністраторів</b><button class="btn" data-ad="audit" type="button">Показати останні</button><div id="au-out"></div></div>`}
+  catch(e){b.textContent="";adErr(e)}}
+/* --- Дії --- */
+async function adClick(e){const b=e.target.closest("[data-ad]");if(!b)return;const k=b.dataset.ad,f=b.dataset.f;adMsg("");
+  try{
+    if(k==="today-go")return adToday($("ad-d").value);
+    if(k==="hist-go")return adHistGo();
+    if(k==="hist-csv")return adCsv("history.csv",[["Подано","Хто","Тип","Дата","Протоколів"]].concat(AD.hist.map(r=>[r.updated,r.fio,r.kind==="dov"?"довідка":"звіт",r.date,r.prot])));
+    if(k==="stat-go")return adStatGo();
+    if(k==="copy"){try{await navigator.clipboard.writeText(b.dataset.c);toast("Скопійовано")}catch(x){toast("Скопіюйте вручну")}return}
+    if(k==="new"){const fio=$("ad-nf").value.trim();if(fio.length<5){toast("Введіть ПІБ повністю");return}
+      const j=await api({action:"adm_user_new",fio,school:$("ad-ns").value,phone:$("ad-np").value});await adUsers();adShowCode(fio,j.code,"Створено");return}
+    if(k==="reset"){if(!confirm("Видати «"+f+"» новий код? Старий код перестане діяти одразу."))return;
+      const j=await api({action:"adm_user_reset",fio:f});await adUsers();adShowCode(f,j.code,"Новий код для");return}
+    if(k==="act"){const on=b.dataset.on==="1";if(!on&&!confirm("Вимкнути доступ для «"+f+"»?"))return;await api({action:"adm_user_active",fio:f,active:on});return adUsers()}
+    if(k==="edit"){const u=AD.users.find(x=>x.fio===f)||{};const s=prompt("Заклад освіти:",u.school||"");if(s===null)return;const p=prompt("Телефон:",u.phone||"");if(p===null)return;
+      await api({action:"adm_user_set",fio:f,school:s,phone:p});toast("Збережено");return adUsers()}
+    if(k==="role"){const r=prompt("Роль для «"+f+"»: інспектор, адмін чи керівник",(AD.users.find(x=>x.fio===f)||{}).role||"інспектор");if(r===null)return;
+      await api({action:"adm_user_role",fio:f,role:r.trim().toLowerCase()});toast("Збережено");return adUsers()}
+    if(k==="maint"){const on=$("am-on").checked;if(on&&!confirm("Увімкнути технічні роботи? Інспектори втратять доступ до застосунку."))return;
+      await api({action:"adm_maint_set",on,msg:$("am-msg").value,eta:$("am-eta").value});toast(on?"Режим технічних робіт увімкнено":"Режим вимкнено");return}
+    if(k==="ann"){await api({action:"adm_ann_set",text:$("an-t").value,from:$("an-f").value,to:$("an-e").value});toast("Збережено");annLoad();return}
+    if(k==="backup"){b.disabled=true;adMsg("Копіюю таблицю, це може тривати до хвилини…");const j=await api({action:"adm_backup"},120000);b.disabled=false;adMsg("Готово: "+j.name);return}
+    if(k==="audit"){const j=await api({action:"adm_audit"});$("au-out").innerHTML=`<div style="overflow-x:auto"><table class="ad-tbl">`+j.items.map(r=>`<tr><td>${esc(r.t)}</td><td>${esc(r.who)}</td><td>${esc(r.act)}</td><td>${esc(r.obj)}</td></tr>`).join("")+"</table></div>";return}
+  }catch(x){b.disabled=false;adErr(x)}}
+/* --- Технічні роботи (заглушка для інспектора) та оголошення --- */
+function showMaint(j){let m=$("maint");if(!m){m=document.createElement("div");m.id="maint";document.body.appendChild(m)}
+  m.innerHTML=`<div><h2>Технічні роботи</h2><p>${esc(j.message||"Застосунок тимчасово недоступний. Спробуйте трохи пізніше.")}</p>${j.eta?`<p>Орієнтовно відновимо: <b>${esc(j.eta)}</b></p>`:""}<p class="note">Ваші заповнені звіти збережено на телефоні, вони надішлються пізніше.</p><button class="btn" type="button" onclick="location.reload()">Оновити</button></div>`}
+async function annLoad(){if(!auth)return;
+  try{const j=await api({action:"ann_get"});const m=$("maint");if(m&&!j.maint)m.remove();
+    let a=$("ann");if(!j.ann){if(a)a.remove();return}
+    if(!a){a=document.createElement("div");a.id="ann";a.setAttribute("role","status");document.body.insertBefore(a,document.body.firstChild)}a.textContent=j.ann.text}catch(e){}}
+addEventListener("load",()=>{if(location.hash==="#admin")adShow();setTimeout(annLoad,2500);setInterval(annLoad,300000)});
 /* ================= Застосунок: сервер, вхід, черга ================= */
 const API="https://script.google.com/macros/s/AKfycbzey_Gh8YFv4uOpD_2OeHY35u_9f0Bo2VV3Y91NWtlA6Ug97TXiCZrUGElxNCwip7PJvg/exec";
 let auth=lsGet("ssob-auth",null);
 async function api(body,timeout){const c=new AbortController();const t=setTimeout(()=>c.abort(),timeout||30000);
   try{const r=await fetch(API,{method:"POST",body:JSON.stringify({...body,code:body.code||(auth&&auth.code)}),headers:{"Content-Type":"text/plain;charset=utf-8"},signal:c.signal,redirect:"follow"});
-    const j=await r.json();if(!j.ok){const e=new Error(j.error||"server");e.code=j.error;throw e}return j}
+    const j=await r.json();if(!j.ok){if(j.error==="maintenance"&&typeof showMaint==="function")showMaint(j);const e=new Error(j.error||"server");e.code=j.error;e.info=j;throw e}return j}
   catch(e){if(!e.code)e.code=e.name==="AbortError"?"timeout":"network";throw e}finally{clearTimeout(t)}}
 function rowsFor(id,b){const insp=inspSnap();
   if(id.startsWith("d_")){const d=b;return{dovs:[[serial(d.eodate),d.eo||"",typeOf(d).n,d.school>=0&&SCHOOLS[d.school]?SCHOOLS[d.school][3]:tr(d.snom),kid(d),d.grade||"",retWord[(d.a||{}).ret]||"",insp.fio,String(d.s2||"").replace(/\*\*/g,"").slice(0,400),id]]}}
@@ -2507,6 +2632,7 @@ async function boot(){
     persistLocal();refreshLists();if(!dirty&&cur.school>=0&&reports[keyOf(cur.date,cur.school)]){cur=clone(reports[keyOf(cur.date,cur.school)]);paintAll()}else paintTotals()}
   catch(e){if(e.code==="bad_code"){logout(true);return}$("s-store").textContent="Немає зв'язку з сервером: показую записи з цього телефона. Звіти надішлються, щойно з'явиться інтернет."}
   flushOutbox();stLoad();
+  if(adIs())$("tab-admin").classList.remove("hidden");
   if(auth.role==="керівник"){isLead=true;$("tab-team").classList.remove("hidden");$("tm-date").value=today();loadTeam()}
 }
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
