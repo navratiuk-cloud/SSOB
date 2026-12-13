@@ -2499,7 +2499,7 @@ function rfInit(){
   $("rf-tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rfTab=b.dataset.t;rfPaint()});
   $("rf-q").addEventListener("input",()=>{clearTimeout(rfInit.t);rfInit.t=setTimeout(rfPaint,200)});
   $("rf-reload").onclick=()=>rfLoad(true)}
-function rfShow(){rfInit();rfPaint();if(navigator.onLine!==false&&(!RF||Date.now()-new Date(RF.at||0)>6*3600e3))rfLoad(false);else if(!RF)rfLoad(false)}
+function rfShow(){rfInit();rfPaint();if(navigator.onLine!==false||!RF)rfLoad(false)}
 addEventListener("load",()=>{if(location.hash==="#ref")rfShow()});
 /* ================= Панель адміністратора ================= */
 let AD={tab:"today",users:[],hist:[]};
