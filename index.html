@@ -2455,7 +2455,7 @@ function rfLaw(q){
   rfGroups(d.docs,"g").forEach(([g,list])=>{h+='<div class="rf-g">'+rfEsc(g)+"</div>";
     list.forEach(doc=>{const arts=d.texts[doc.id]||[];
       h+='<details class="rf-card"><summary><span>'+rfEsc(doc.n)+"<small>"+rfEsc(doc.a)+"</small></span>"+(doc.ok?'<span class="rf-st">'+rfEsc(rfRed(doc.red))+"</span>":"")+'</summary><div class="rf-in">';
-      if(doc.id)h+='<p><a href="https://zakon.rada.gov.ua/laws/show/'+encodeURIComponent(doc.id)+'" target="_blank" rel="noopener">Повний текст на zakon.rada.gov.ua ↗</a></p>';
+      if(doc.id&&doc.id.indexOf('local:')!==0)h+='<p><a href="https://zakon.rada.gov.ua/laws/show/'+encodeURIComponent(doc.id)+'" target="_blank" rel="noopener">Повний текст на zakon.rada.gov.ua ↗</a></p>';
       if(!arts.length)h+='<p class="note">Текст ще не завантажено. Він підтягнеться вночі.</p>';
       arts.forEach(a=>{h+='<details class="rf-art"><summary>'+rfEsc(a.k+(a.t?". "+a.t:""))+"</summary><div>"+rfEsc(a.x)+"</div></details>"});
       h+="</div></details>"})});
