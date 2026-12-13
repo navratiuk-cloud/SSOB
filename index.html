@@ -1170,6 +1170,11 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 #maint{position:fixed;inset:0;z-index:9999;background:var(--paper,#fff);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
 #maint div{max-width:420px}#maint h2{margin:0 0 10px}
 #ann{background:#fff3cd;color:#5c4400;padding:10px 14px;font-size:15px;text-align:center;border-bottom:1px solid #e6d18a}
+
+.ai-st{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper)}
+.ai-st b{font-size:15px}.ai-st small{display:block;color:var(--mute);font-size:13px}.ai-q{margin-top:6px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.ai-st.wk{border-color:#e6d18a;background:#fff8e1}.ai-st.ok{border-color:#2e7d32}.ai-st.bad{border-color:var(--red);background:var(--redbg)}
+#ai-box{display:grid;gap:8px}#ai-box .btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
 .lg-card .in::placeholder{letter-spacing:normal;font-size:17px}
 /* Новорічне оформлення шапки (1 грудня — 15 січня) */
 .top{position:relative;overflow:hidden}
@@ -1723,8 +1728,8 @@ $("h-csv").addEventListener("click",()=>saveCsv("zvity-ssob.csv",[["Дата","�
 const typeOf=d=>TYPES.find(t=>t.id===d.type)||TYPES[TYPES.length-1];
 const schoolGen=d=>d.school>=0?SCHOOLS[d.school][2]:(d.sgen||"___");
 const dovSchool=d=>d.school>=0?SCHOOLS[d.school][1]:(d.sgen||"інший заклад");
-const newKid=()=>({name:"",dob:"",addr:"",status:"не перебуває на обліку СЖО, внутрішньошкільному, профілактичному обліку СЮП",char:""});
-const newPar=()=>({role:"Мати",name:"",dob:"",addr:"",phone:"",work:""});
+var newKid=()=>({name:"",dob:"",addr:"",status:"не перебуває на обліку СЖО, внутрішньошкільному, профілактичному обліку СЮП",char:""});
+var newPar=()=>({role:"Мати",name:"",dob:"",addr:"",phone:"",work:""});
 function newDov(school,date){return{created:new Date().toISOString(),id:"d_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:"injury",eo:"",eodate:date||today(),erdr:"Дані до ЄРДР не вносились",erdrOn:"no",erdrNo:"",erdrDate:"",erdrArt:"",expl:[],signer:activeSigner(),school:school??-1,snom:"",sgen:"",saddr:"",grade:"",who:"f",title:"",titleAuto:true,a:{idate:date||today(),itime:(d=>pad(d.getHours())+":"+pad(d.getMinutes()))(new Date()),ich:"oral",iplace:"in",fix:"y",retd:date||today(),nxt:"y"},man:{},s1:"",s2:"",kids:[newKid()],pars:[newPar()],s3:"",s4:"",s5:"",s6:{bul:"Інформація відсутня",ver:"Інформація відсутня",obj:"Інформація відсутня",fight:"Інформація відсутня",sub:"Інформація відсутня"},s7:"Інформація відсутня",s8:""}}
 let dv=null,dvDirty=false,profDirty=false;
 
@@ -1815,7 +1820,7 @@ const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const sen=s=>{s=tr(s);return s?cap(s)+".":""};
 const V=(d,stem,r)=>stem+({f:"ла",m:"в",pl:"ли"}[d.who]||"ла")+(r?"ся":"");
 const A=(d,f,m,pl)=>({f,m,pl}[d.who]||f);
-const shortName=n=>{const p=tr(n).split(/\s+/).filter(Boolean);return p.length>1?p[0]+" "+p.slice(1).map(x=>x[0].toUpperCase()+".").join(""):p[0]||""};
+const shortName=n=>{const p=tr(n).split(/\s+/).filter(Boolean);return p.length>1?p[0]+" "+p.slice(1).map(x=>x[0].toUpperCase()+".").join(" "):p[0]||""};
 const kid=d=>{const n=(d.kids&&d.kids[0]||{}).name;return n&&n.trim()?shortName(n):""};
 const kidN=d=>kid(d)||(WHO[d.who]||WHO.f).n;
 const kidG=d=>kid(d)||"дитини";
@@ -2535,10 +2540,58 @@ async function adSvc(){const b=$("ad-body");b.textContent="Завантажую�
     <button class="btn primary" data-ad="maint" type="button">Зберегти</button></div>
     <div class="ad-form"><b>Оголошення на всіх сторінках</b><input class="in" id="an-t" placeholder="Текст (порожньо — прибрати)" value="${esc(a.text)}"><div class="ad-flt"><input class="in" type="date" id="an-f" value="${esc(a.from)}" title="Показувати з"><input class="in" type="date" id="an-e" value="${esc(a.to)}" title="Показувати до"></div><button class="btn primary" data-ad="ann" type="button">Зберегти оголошення</button></div>
     <div class="ad-form"><b>Резервна копія таблиці</b><p class="note">${j.backup?"Остання: "+esc(j.backup):"Копій ще не було."} Копія з'являється в Google Диску власника таблиці.</p><button class="btn" data-ad="backup" type="button">Зберегти копію зараз</button></div>
-    <div class="ad-form"><b>Журнал дій адміністраторів</b><button class="btn" data-ad="audit" type="button">Показати останні</button><div id="au-out"></div></div>`}
+    <div class="ad-form" id="ai-card"><b>AI-редактор сайту (Claude)</b><div id="ai-box" class="note">Завантажую…</div></div>
+    <div class="ad-form"><b>Журнал дій адміністраторів</b><button class="btn" data-ad="audit" type="button">Показати останні</button><div id="au-out"></div></div>`;aiLoad()}
   catch(e){b.textContent="";adErr(e)}}
+
+/* --- AI-редактор сайту (Claude) --- */
+const AI_TAGS={"Сезонне оформлення":"Зроби сезонне оформлення застосунку: ","Змінити кольорову гаму":"Змін кольорову гаму застосунку: ","Додати тему заходів":"Додай у список тем заходів нову тему: ","Оновити форму":"Онови форму: "};
+const AI_ST={working:["Claude готує зміни…","wk"],ready:["Готово до перегляду","ok"],published:["Опубліковано","ok"],rejected:["Відхилено","off"],reverted:["Скасовано відкатом","off"],error:["Помилка","bad"]};
+const AI_ERR={busy:"Попередній запит ще не завершено: опублікуйте або відхиліть його.",limit:"Денний ліміт запитів вичерпано.",too_short:"Опишіть зміну детальніше.",too_long:"Занадто довгий текст (до 1500 символів).",github:"GitHub не прийняв запит. Перевірте токен і налаштування.",ai_not_configured:"Інтеграцію ще не налаштовано на сервері.",not_ready:"Зміна ще не готова.",nothing_to_revert:"Немає опублікованої зміни для відкату."};
+let aiTimer=0;
+const aiTxt=j=>AI_ERR[j&&j.code]||AI_ERR[j&&j.info&&j.info.error]||("Помилка: "+(j&&j.code||j));
+async function aiLoad(keep){const box=$("ai-box");if(!box)return;clearTimeout(aiTimer);
+  try{const j=await api({action:"adm_ai_get"});if(!$("ai-box"))return;
+    if(!j.configured){box.innerHTML="Інтеграцію ще не підключено: на сервері немає токена GitHub. Див. інструкцію з налаштування.";return}
+    const c=j.cur,st=c&&AI_ST[c.status]||["Очікування","off"],busy=c&&(c.status==="working"||c.status==="ready"),
+      old=keep&&$("ai-t")?$("ai-t").value:"";
+    box.innerHTML=`<p class="note">Опишіть зміну своїми словами. Claude підготує її окремо від живого сайту, ви перегляньте й натиснете «Опублікувати». До Claude передається лише цей текст, жодних даних інспекторів чи учнів не вказуйте. Сьогодні запитів: ${j.used} з ${j.limit}.</p>
+    <label><input type="checkbox" id="ai-m" checked> Автоматично вмикати технічні роботи на час змін</label>
+    <div id="ai-mo"><input class="in" id="ai-mm" placeholder="Повідомлення для інспекторів" value="Триває оновлення застосунку. Спробуйте за кілька хвилин.">
+    <input class="in" id="ai-me" placeholder="Орієнтовний час відновлення, напр. 18:00"></div>
+    <div class="ad-flt">${Object.keys(AI_TAGS).map(k=>`<button class="btn sm" data-ad="ai-tag" data-k="${esc(k)}" type="button">${esc(k)}</button>`).join("")}</div>
+    <label for="ai-t"><b>Що змінити на сайті?</b></label>
+    <textarea class="in" id="ai-t" rows="5" maxlength="1500" style="min-height:110px" ${busy?"disabled":""} placeholder="Наприклад: зроби кнопки більшими й додай новорічну гірлянду на головній сторінці">${esc(old)}</textarea>
+    <button class="btn primary" data-ad="ai-send" type="button" ${busy?"disabled":""}>Надіслати в Claude</button>
+    <div class="ai-st ${st[1]}" role="status"><b>${esc(st[0])}</b>${c?`<small>${esc(c.t)} · ${esc(c.who)}${c.kind==="revert"?" · відкат":""}</small><div class="ai-q">${esc(c.text)}</div>`:""}</div>
+    ${c&&c.status==="ready"?`<div class="ad-flt">${c.preview?`<a class="btn" href="${esc(c.preview)}" target="_blank" rel="noopener">Відкрити попередній перегляд</a>`:""}<a class="btn" href="${esc(c.prUrl)}" target="_blank" rel="noopener">Pull Request</a></div>
+    <p class="note">Перегляд відкривається на окремому тестовому сайті. Живий сайт не змінено.</p>
+    <div class="ad-flt"><button class="btn primary" data-ad="ai-merge" data-id="${esc(c.id)}" type="button">Опублікувати</button><button class="btn" data-ad="ai-reject" data-id="${esc(c.id)}" type="button">Відхилити</button></div>`:""}
+    ${c&&c.status==="working"?`<button class="btn" data-ad="ai-reject" data-id="${esc(c.id)}" type="button">Скасувати запит</button>`:""}
+    ${c&&c.status==="error"?`<button class="btn" data-ad="ai-reject" data-id="${esc(c.id)}" type="button">Закрити</button>`:""}
+    ${j.canRevert?`<button class="btn" data-ad="ai-revert" type="button" title="${esc(j.revertText)}">Скасувати останню зміну (Revert)</button>`:""}`;
+    $("ai-m").addEventListener("change",()=>{$("ai-mo").style.display=$("ai-m").checked?"":"none"});
+    if(busy)aiTimer=setTimeout(()=>{if(AD.tab==="svc"&&$("ai-box"))aiLoad(1)},8000)}
+  catch(e){if($("ai-box"))box.textContent="Не вдалося отримати стан: "+(e&&e.code||e)}}
+async function aiAct(b){const k=b.dataset.ad;
+  if(k==="ai-tag"){const t=$("ai-t");if(t.disabled)return;const p=AI_TAGS[b.dataset.k];t.value=t.value?t.value+"\n"+p:p;t.focus();t.setSelectionRange(t.value.length,t.value.length);return}
+  if(k==="ai-send"){const text=$("ai-t").value.trim(),m=$("ai-m").checked;if(text.length<10){toast("Опишіть зміну детальніше");return}
+    if(!confirm(m?"Надіслати запит? Технічні роботи буде ввімкнено: інспектори втратять доступ, поки ви не опублікуєте чи відхилите зміну.":"Надіслати запит у Claude? Живий сайт не зміниться, доки ви не натиснете «Опублікувати»."))return;
+    b.disabled=true;adMsg("Надсилаю…");
+    try{await api({action:"adm_ai_send",text,maint:m,msg:$("ai-mm").value,eta:$("ai-me").value});toast("Запит прийнято, Claude працює");adMsg("")}catch(x){adMsg(aiTxt(x));b.disabled=false;return}
+    return aiLoad()}
+  if(k==="ai-merge"){if(!confirm("Опублікувати зміну на живому сайті? Інспектори отримають оновлення."))return;b.disabled=true;
+    try{await api({action:"adm_ai_merge",id:b.dataset.id});toast("Опубліковано. Оновлення з'явиться за 1-2 хвилини");adMsg("")}catch(x){adMsg(aiTxt(x));b.disabled=false;return}
+    return aiLoad()}
+  if(k==="ai-reject"){if(!confirm("Відхилити зміну? Підготовлену версію буде видалено."))return;b.disabled=true;
+    try{await api({action:"adm_ai_reject",id:b.dataset.id});toast("Відхилено");adMsg("")}catch(x){adMsg(aiTxt(x));b.disabled=false;return}
+    return aiLoad()}
+  if(k==="ai-revert"){if(!confirm("Підготувати скасування останньої опублікованої зміни? Спершу з'явиться перегляд, публікуєте ви самі."))return;b.disabled=true;
+    try{await api({action:"adm_ai_revert"});toast("Готую відкат");adMsg("")}catch(x){adMsg(aiTxt(x));b.disabled=false;return}
+    return aiLoad()}}
 /* --- Дії --- */
 async function adClick(e){const b=e.target.closest("[data-ad]");if(!b)return;const k=b.dataset.ad,f=b.dataset.f;adMsg("");
+  if(k.slice(0,3)==="ai-")return aiAct(b);
   try{
     if(k==="today-go")return adToday($("ad-d").value);
     if(k==="hist-go")return adHistGo();
@@ -2982,6 +3035,696 @@ function mtDlgInit(){
 }
 
 try{mtInit()}catch(e){console.error("mtInit",e)}
+/* ===== Відмінювання українською: ПІБ, посади, звання (родовий, давальний, орудний) =====
+   Правила наближені до чинного правопису; для винятків є ручне виправлення в полі. */
+const UD=(()=>{
+  const V="аеєиіїоуюя",isV=c=>V.indexOf(c)>=0;
+  const cap=w=>w?w.charAt(0).toUpperCase()+w.slice(1):w;
+  const low=w=>w.toLowerCase();
+  const keepCase=(orig,out)=>orig===orig.toUpperCase()&&orig.length>1?out.toUpperCase():(orig[0]===orig[0].toUpperCase()?cap(out):out);
+  const CASES=["gen","dat","ins"];
+  /* --- стать за по батькові, потім за іменем --- */
+  function sexOf(fio){
+    const p=String(fio||"").trim().split(/\s+/).filter(Boolean);
+    for(const w of p){const l=low(w);if(/(ович|йович|ьович|ич)$/.test(l)&&!/^(ілліч|лукич|кузьмич|савич|якович)$/.test(l)||/(івна|ївна|овна|євна|ична|ічна)$/.test(l))return /(івна|ївна|овна|євна|ична|ічна)$/.test(l)?"f":"m"}
+    const n=p.length>1?low(p[1]):low(p[0]||"");
+    if(!n)return"";
+    if(n==="любов")return"f";
+    if(/(а|я)$/.test(n)&&!/^(микола|сава|кузьма|ілля|гаврила|данило|лука|мина|юрко|андрія|нікіта|микита|олекса|савва|фома|хома|ілько|дима)$/.test(n))return"f";
+    if(/(ь|й|в|н|р|д|к|л|м|т|с|х|з|б|п|ц|ч|ш|щ|ж|г|ґ|ф)$/.test(n)||/^(микола|сава|кузьма|ілля|гаврила|данило|лука|мина|нікіта|микита|олекса|юрко|дима|ілько)$/.test(n))return"m";
+    if(/ія$/.test(n)||/(ов|ін|єв)а$/.test(n))return"f";
+    return"";
+  }
+  /* --- іменники --- */
+  // чоловічі імена та прізвища (однина)
+  function declM(w,c){
+    const l=low(w);
+    // прізвища/слова на -ий, -ій, -ів, -їв, -ій
+    if(/(ський|цький|зький|ний|ий)$/.test(l)){ // прикметникові прізвища: Мельниченко — не тут
+      return adjM(w,c)}
+    if(/ій$/.test(l)){const b=w.slice(0,-2);return c==="gen"?b+"ія":c==="dat"?b+"ію":b+"ієм"}
+    if(/ь$/.test(l)){ // Василь, Дмитро-ь; Олексій обробляється вище
+      const b=w.slice(0,-1);
+      return c==="gen"?b+"я":c==="dat"?b+"ю":b+"ем"}
+    if(/й$/.test(l)){const b=w.slice(0,-1); // Андрій→ій вище; Гай→Гая
+      return c==="gen"?b+"я":c==="dat"?b+"ю":b+"єм"}
+    if(/[оеєі]$/.test(l)&&!/(енко|ченко|ко|шко|ло|то)$/.test(l)){ // Дмитро, Павло
+      const b=w.slice(0,-1);
+      if(/о$/.test(l))return c==="gen"?b+"а":c==="dat"?b+"у":b+"ом";
+      return w}
+    if(/(енко|ко|ло|шко|ченко)$/.test(l)){ // Іваненко, Шевченко — несхильні лише для жіночих; чоловічі відмінюються
+      const b=w.slice(0,-1);return c==="gen"?b+"а":c==="dat"?b+"у":b+"ом"}
+    if(/[аяи]$/.test(l)){ // Микола, Лука, Кузьма
+      const b=w.slice(0,-1);
+      if(/[гґкх]а$/.test(l)){const m={"г":"з","ґ":"з","к":"ц","х":"с"}[b.slice(-1).toLowerCase()];return c==="gen"?b+"и":c==="dat"?b.slice(0,-1)+m+"і":b+"ою"}
+      if(/а$/.test(l))return c==="gen"?b+"и":c==="dat"?b+"і":b+"ою";
+      if(/я$/.test(l))return c==="gen"?b+"і":c==="dat"?b+"і":b+"ею";
+      return w}
+    if(/^(бондар|кобзар|пономар|кухар|школяр|шевчар)$/.test(l)){const b=w+"я";return c==="gen"?b:c==="dat"?w+"ю":w+"ем"}
+    // тверда група: закінчується на приголосний
+    if(/(ов|єв|ев|ін|їн)$/.test(l)){ // Іванов, Пушкін: родовий -а, давальний -у, орудний -им (Іванов→Івановим)
+      const b=w;return c==="gen"?b+"а":c==="dat"?b+"у":b+(/ін$|їн$/.test(l)?"им":"им")}
+    if(/(ець)$/.test(l)){const b=w.slice(0,-3);const pre=b.slice(-1);
+      // Німець→Німця, Коваленець→Коваленця, Швець→Шевця (випадний голосний — спрощено: -ець→-ця)
+      const stem=b+"ц";return c==="gen"?stem+"я":c==="dat"?stem+"ю":stem+"ем"}
+    if(/ок$/.test(l)&&l.length>3){const b=w.slice(0,-2)+"к";return c==="gen"?b+"а":c==="dat"?b+"у":b+"ом"}
+    if(/(ч|ш|щ|ж|дж)$/.test(l)){return c==="gen"?w+"а":c==="dat"?w+"у":w+"ем"}
+    if(/ц$/.test(l)){return c==="gen"?w+"я":c==="dat"?w+"ю":w+"ем"}
+    // звичайна тверда: Ковальчук→Ковальчука; орудний -ом
+    return c==="gen"?w+"а":c==="dat"?w+"у":w+"ом"}
+  // жіночі імена та прізвища; role: "nam" — ім'я, "sur" — прізвище
+  function declF(w,c,role){
+    const l=low(w);
+    if(l==="любов"){return c==="ins"?w+"'ю":w+"і"}
+    if(role!=="nam"&&/(ська|цька|зька|ька)$/.test(l)&&l.length>4)return adjF(w,c);
+    if(role!=="nam"&&/(ова|ева|єва|іна|їна)$/.test(l)){const b=w.slice(0,-1);return c==="gen"?b+"ої":c==="dat"?b+"ій":b+"ою"}
+    if(/ія$/.test(l)){const b=w.slice(0,-2);return c==="gen"?b+"ії":c==="dat"?b+"ії":b+"ією"}
+    if(/[гґкх]а$/.test(l)){const b=w.slice(0,-1),m={"г":"з","ґ":"з","к":"ц","х":"с"}[b.slice(-1).toLowerCase()];
+      return c==="gen"?b+"и":c==="dat"?b.slice(0,-1)+(b.slice(-1)===b.slice(-1).toUpperCase()?m.toUpperCase():m)+"і":b+"ою"}
+    if(/[чшщж]а$/.test(l)){const b=w.slice(0,-1);return c==="gen"?b+"і":c==="dat"?b+"і":b+"ею"}
+    if(/я$/.test(l)){const b=w.slice(0,-1);return c==="gen"?b+"і":c==="dat"?b+"і":b+"ею"}
+    if(/а$/.test(l)){const b=w.slice(0,-1);return c==="gen"?b+"и":c==="dat"?b+"і":b+"ою"}
+    if(/ь$/.test(l)){const b=w.slice(0,-1);return c==="gen"?b+"і":c==="dat"?b+"і":b+"ю"}
+    return w}
+  function adjM(w,c){const l=low(w);
+    const soft=/(ій)$/.test(l);
+    const b=w.slice(0,-2);
+    if(/ий$/.test(l)||/ій$/.test(l))return c==="gen"?b+(soft?"ього":"ого"):c==="dat"?b+(soft?"ьому":"ому"):b+(soft?"ім":"им");
+    return w}
+  function adjF(w,c){const l=low(w);
+    if(/(а|я)$/.test(l)){const b=w.slice(0,-1);const soft=/я$/.test(l);return c==="gen"?b+(soft?"ьої":"ої"):c==="dat"?b+(soft?"ій":"ій"):b+(soft?"ьою":"ою")}
+    return w}
+  /* --- слово ПІБ залежно від ролі та статі --- */
+  function nameWord(w,role,sex,c){
+    if(!w)return w;
+    const parts=w.split("-");
+    if(parts.length>1)return parts.map(p=>nameWord(p,role,sex,c)).join("-");
+    const l=low(w);
+    // по батькові
+    if(role==="pat"){
+      if(/(ович|йович|ьович|ич)$/.test(l))return c==="gen"?w+"а":c==="dat"?w+"у":w+"ем";
+      if(/(івна|ївна|овна|євна|ична|ічна)$/.test(l)){const b=w.slice(0,-1);return c==="gen"?b+"и":c==="dat"?b+"і":b+"ою"}
+      return w}
+    // чоловіче ім'я/прізвище
+    if(sex==="m"){
+      // винятки з нульовим закінченням (несхильні): прізвища на -енко/-ко з наголосом — у чоловіків ВІДМІНЮЮТЬСЯ
+      if(/(ук|юк|чук|чак|як)$/.test(l)||true)return keepCase(w,declM(w,c))}
+    if(sex==="f"){
+      if(role==="sur"&&!/(ська|цька|зька|ова|ева|єва|ова|іна|їна|ха|ка|га|а|я)$/.test(l))return w; // Ткачук, Іваненко (жін.) — несхильні
+      if(role==="sur"&&/(енко|ко|ло)$/.test(l))return w;
+      return keepCase(w,declF(w,c,role))}
+    return w}
+  /* --- ПІБ: «Прізвище Ім'я По батькові» (або «Ім'я Прізвище») --- */
+  function fio(s,c,forcedSex){
+    const t=String(s||"").trim();if(!t)return t;
+    const w=t.split(/\s+/);const sex=forcedSex||sexOf(t)||"m";
+    const hasPat=w.some(x=>/(ович|йович|ьович|ич|івна|ївна|овна|євна)$/i.test(x));
+    return w.map((x,i)=>{
+      let role;
+      if(/^([А-ЯІЇЄҐA-Z]\.)+$/.test(x))return x; // ініціали
+      if(/(ович|йович|ьович|ич|івна|ївна|овна|євна)$/i.test(x))role="pat";
+      else if(w.length===1)role="sur";
+      else if(hasPat)role=(x===w[0])?"sur":"nam";
+      else role=i===0?"sur":"nam";
+      return nameWord(x,role,sex,c)}).join(" ")}
+  /* --- загальні іменники посад і звань --- */
+  const NOUN={
+    "інспектор":"m","начальник":"m","заступник":"m","керівник":"m","директор":"m","завідувач":"m","вчитель":"m","учитель":"m","психолог":"m","соціальний педагог":"m",
+    "лейтенант":"m","капітан":"m","майор":"m","підполковник":"m","полковник":"m","сержант":"m","капрал":"m","рядовий":"m","старшина":"m","генерал":"m",
+    "дільничний":"m","офіцер":"m","спеціаліст":"m","фахівець":"m","секретар":"m","староста":"m","голова":"m","працівник":"m","заступник":"m","помічник":"m","методист":"m","вихователь":"m","лікар":"m","фельдшер":"m","охоронець":"m","сторож":"m","водій":"m","учень":"m","учениця":"f","матір":"f","мати":"f","батько":"m","опікун":"m","піклувальник":"m","бабуся":"f","дідусь":"m","мама":"f","тато":"m",
+    "класний керівник":"m","поліцейський":"m","оперуповноважений":"m","слідчий":"m","черговий":"m","сестра":"f","медсестра":"f","завуч":"m","куратор":"m","тренер":"m","педагог":"m","асистент":"m","вчителька":"f","учителька":"f","директорка":"f","начальниця":"f","інспекторка":"f"};
+  function nounWord(w,c){
+    const l=low(w);
+    if(l==="матір"||l==="мати")return keepCase(w,c==="gen"?"матері":c==="dat"?"матері":"матір'ю");
+    if(NOUN[l]==="f"||/(ниця|ка|иця|ся)$/.test(l)&&NOUN[l]!=="m"&&/(а|я)$/.test(l)){
+      return keepCase(w,declF(w,c))}
+    if(l==="матір")return keepCase(w,c==="gen"?"матері":c==="dat"?"матері":"матір'ю");
+    if(l==="мати")return keepCase(w,c==="gen"?"матері":c==="dat"?"матері":"матір'ю");
+    if(l==="батько")return keepCase(w,c==="gen"?"батька":c==="dat"?"батькові":"батьком");
+    if(l==="голова")return keepCase(w,declF(w,c));
+    if(l==="староста")return keepCase(w,declF(w,c));
+    if(l==="учень")return keepCase(w,c==="gen"?"учня":c==="dat"?"учневі":"учнем");
+    if(l==="дідусь")return keepCase(w,c==="gen"?"дідуся":c==="dat"?"дідусеві":"дідусем");
+    if(l==="рядовий"||l==="дільничний"||l==="поліцейський"||l==="оперуповноважений"||l==="слідчий"||l==="черговий")return keepCase(w,adjM(w,c));
+    if(/(ець)$/.test(l)){const b=w.slice(0,-3)+"ц";return keepCase(w,c==="gen"?b+"я":c==="dat"?b+"ю":b+"ем")}
+    if(/(ь|й)$/.test(l))return keepCase(w,declM(w,c));
+    if(/(ів|ов|ев|єв)$/.test(l)&&false)return w;
+    // чоловічі іменники твердої/мішаної групи: -а / -у(-ові) / -ом
+    let g=c==="gen"?w+"а":c==="dat"?w+"у":w+"ом";
+    if(/(ч|ш|щ|ж)$/.test(l))g=c==="gen"?w+"а":c==="dat"?w+"у":w+"ем";
+    return g}
+  // слово-прикметник у фразі (старший, молодший, головний, класний, ...)
+  function adjWord(w,c){const l=low(w);
+    if(/(ий|ій)$/.test(l))return keepCase(w,adjM(w,c));
+    if(/(а|я)$/.test(l))return keepCase(w,adjF(w,c));
+    return w}
+  const isAdj=w=>/(ий|ій)$/.test(low(w))&&!/^(рядовий|дільничний|поліцейський|оперуповноважений|слідчий|черговий)$/.test(low(w))||/^(старша|молодша|головна|класна)$/.test(low(w));
+  const RANKN=/^(лейтенант|капітан|майор|підполковник|полковник|генерал|сержант|старшина|капрал)$/;
+  /* Фраза посади/звання: відмінюємо ведучу частину («старший лейтенант», «інспектор»),
+     частини в родовому («сектору», «поліції», «освіти»), назви в лапках і абревіатури лишаємо як є;
+     ПІБ наприкінці відмінюється за правилами ПІБ. */
+  function phrase(s,c){
+    const t=String(s||"").trim();if(!t)return t;
+    // відокремити ПІБ наприкінці: два-три слова з великої літери після не-імені (посада/звання зазвичай малими)
+    const tok=t.split(/(\s+)/);
+    const words=tok.map((x,i)=>({x,i,ws:/^\s+$/.test(x)})).filter(o=>!o.ws);
+    // ПІБ-хвіст: послідовність з великої літери в кінці (не абревіатура, не в лапках)
+    let k=words.length;
+    while(k>0){const w=words[k-1].x;if(/^[А-ЯІЇЄҐ][а-яіїєґ'’ʼ-]+$/.test(w)||/^([А-ЯІЇЄҐ]\.){1,2}$/.test(w))k--;else break}
+    // хвіст з 2–3 слів вважаємо ПІБ; одне слово з великої після назви — ні
+    let tail=words.length-k;
+    let nameStart=tail>=2&&tail<=4?k:words.length;
+    // голова фрази: послідовність дефініцій на початку (прикметники/іменники) до першого слова, що вже у родовому/лапках
+    const head=[];let seenNoun=false;
+    for(let i=0;i<nameStart;i++){
+      const w=words[i].x;
+      if(/^[«"„]/.test(w)||/^[А-ЯІЇЄҐ0-9№]{2,}$/.test(w))break;
+      if(isAdj(w)&&!seenNoun){head.push(i);continue}
+      if(!seenNoun){head.push(i);seenNoun=true;
+        // складені іменники: «класний керівник», «соціальний педагог» — прикметник уже врахований
+        continue}
+      break}
+    const out=words.map(o=>o.x);
+    head.forEach(i=>{const w=words[i].x;out[i]=isAdj(w)?adjWord(w,c):nounWord(w,c)});
+    if(nameStart<words.length){
+      const nm=words.slice(nameStart).map(o=>o.x).join(" ");const d=fio(nm,c);d.split(" ").forEach((x,j)=>{out[nameStart+j]=x})}
+    // звання всередині фрази («… лейтенант поліції ПІБ»)
+    for(let i=0;i<nameStart;i++){
+      if(head.includes(i))continue;
+      const w=words[i].x,l=low(w);
+      if(RANKN.test(l)){out[i]=nounWord(w,c);
+        if(i>0&&/^(старший|молодший|головний)$/i.test(words[i-1].x)&&!head.includes(i-1))out[i-1]=adjWord(words[i-1].x,c)}}
+    // зібрати назад зі збереженням роздільників
+    let n=0;return tok.map(x=>/^\s+$/.test(x)?x:out[n++]).join("")}
+  /* Назва підрозділу в родовому: «Фастівський РУП» → «Фастівського РУП» */
+  function unitGen(s){return String(s||"").split(/(\s+)/).map(w=>{
+    if(/^[А-ЯІЇЄҐA-Z0-9№]+$/.test(w)||/^\s*$/.test(w))return w;
+    const r=[[/ський$/,"ського"],[/цький$/,"цького"],[/зький$/,"зького"],[/ське$/,"ського"],[/цьке$/,"цького"],[/ська$/,"ської"],[/цька$/,"цької"],[/ний$/,"ного"],[/не$/,"ного"],[/на$/,"ної"],[/ий$/,"ого"],[/ій$/,"ього"]];
+    for(const [re,to] of r)if(re.test(w))return w.replace(re,to);return w}).join("")}
+  /* граматичний рід першого слова (для «звернувся / звернулася») */
+  function gramG(s){const w=low(String(s||"").trim().split(/\s+/)[0]||"");
+    if(NOUN[w]==="f"||w==="голова")return"f";if(NOUN[w]==="m")return"m";
+    return /(ка|иця|ниця|ся)$/.test(w)?"f":"m"}
+  /* знахідний для жіночих ПІБ (чоловічі — як родовий) */
+  function fioAcc(s,forced){
+    const t=String(s||"").trim();if(!t)return t;const sex=forced||sexOf(t)||"m";
+    if(sex==="m")return fio(t,"gen","m");
+    return t.split(/\s+/).map(w=>/^([А-ЯІЇЄҐA-Z]\.)+$/.test(w)?w:w.replace(/а$/,"у").replace(/я$/,"ю")).join(" ")}
+  return{sexOf,gramG,fioAcc,fio,phrase,unitGen,gen:s=>phrase(s,"gen"),dat:s=>phrase(s,"dat"),ins:s=>phrase(s,"ins"),
+    fioGen:(s,x)=>fio(s,"gen",x),fioDat:(s,x)=>fio(s,"dat",x),fioIns:(s,x)=>fio(s,"ins",x)}
+})();
+
+
+/* ===== Конструктор «Довідки по подіях» за Пам'яткою інспектора СОБ =====
+   Підключається в кінці основного скрипта: перевизначає генератори, картки й перегляд.
+   Нове: відмінювання й стать, блоки-факти розділу 2, структуровані розділи 3, 5, 7, 8,
+   підсвітка незаповнених місць із підказкою в перегляді. */
+(()=>{
+const PHL=l=>"[не вказано: "+l+"]";
+const PHRE=/\[не вказано[^\]]*\]|___/g;
+const nm=s=>String(s||"").trim();
+const sx=(s,f,m)=>s==="m"?m:f;
+const dt=(iso,l)=>ua(iso)||PHL(l);
+const hmP=(t,l)=>t?hm(t):PHL(l);
+const dang=t=>/\s(з|із|від|про|до|у|в|на|по|щодо|та|і)$/i.test(tr(t))?tr(t)+" "+PHL("уточніть, з ким / щодо чого"):tr(t);
+const lc1=s=>s?s.charAt(0).toLowerCase()+s.slice(1):s;
+const today0=()=>new Date().toISOString().slice(0,10);
+
+/* ---------- стать ---------- */
+const appSex=a=>a.isex||UD.sexOf(a.appl)||"m";
+const kSex=k=>k.sex||UD.sexOf(k.name)||"";
+const inspSex=d=>(d.a&&d.a.psex)||UD.sexOf(profile.fio)||"m";
+
+/* ---------- відмінювання полів-відповідей ---------- */
+const CSL={gen:"родовий",dat:"давальний",ins:"орудний"};
+const csOut=(a,k,c)=>{const o=nm(a[k+"_o"]);return o||UD.phrase(a[k]||"",c)};
+const CSMAP={
+  smoking:{by:["ins","Ким виявлено факт (називний: посада, ПІБ)"]},
+  bullying:{vic:["gen","Щодо кого (називний: статус, ПІБ)"]},
+  conflict:{parts:["ins","Між ким (називний: статуси та ПІБ)"]},
+  fight:{parts:["ins","Між ким (називний: статуси та ПІБ)"]},
+  prohibited:{own:["gen","У кого виявлено (називний: статус, ПІБ)"],by:["ins","Ким виявлено (називний: посада, ПІБ)"]},
+  dangerous:{by:["ins","Ким виявлено (називний: посада, ПІБ)"]},
+  leave:{nt:["ins","Ким виявлено відсутність (називний: посада, ПІБ)"]}
+};
+Object.entries(CSMAP).forEach(([t,m])=>QT[t].q.forEach(q=>{if(m[q.k]){q.cs=m[q.k][0];q.q=m[q.k][1]}}));
+
+const qHtml0=qHtml;
+qHtml=function(q,a){
+  if(q.k==="isex"||q.k==="psex"){const eff=a[q.k]||(q.k==="isex"?UD.sexOf(a.appl):UD.sexOf(profile.fio));return qHtml0(q,{...a,[q.k]:eff})}
+  if(!q.cs||(q.show&&!q.show(a)))return qHtml0(q,a);
+  const id="qa-"+q.k,out=csOut(a,q.k,q.cs);
+  return `<div class="q w"><label class="lbl" for="${id}">${esc(q.q)}</label><input class="in" id="${id}" data-qa="${q.k}" value="${esc(a[q.k]||"")}" placeholder="${esc(q.ph||"")}"><div class="csout"><span>у ${CSL[q.cs]}му відмінку:</span><input class="in" data-qo="${q.k}" data-cs="${q.cs}" value="${esc(out)}" aria-label="Відмінена форма, можна виправити"></div></div>`};
+
+/* ---------- Розділ 1 ---------- */
+O.ich.length=0;
+O.ich.push(["oral","в усній формі"],["hand","письмово (наручно)"],["mail","електронною поштою"],["phone","телефонним дзвінком"],["102","через лінію «102»"],["letter","листом"]);
+O.rway=[["rap","вмотивований рапорт інспектора"],["dev","логістичний пристрій"],["l102","дзвінок на лінію «102»"],["duty","черговий ЧЧ РУП"]];
+O.sx=[["f","Ж"],["m","Ч"]];
+O.pres=[["y","був на робочому місці"],["n","був відсутній"]];
+QS.s1.q=[
+ {k:"idate",q:"Дата фактичного надходження звернення",t:"date"},
+ {k:"itime",q:"Час надходження (від нього рахується година на подачу)",t:"time"},
+ {k:"ich",q:"У який спосіб надійшло звернення",t:"one",w:1,o:O.ich},
+ {k:"lnum",q:"№ листа",t:"text",show:a=>a.ich==="letter"},{k:"ldate",q:"Дата листа",t:"date",show:a=>a.ich==="letter"},
+ {k:"appl",q:"Від кого: статус або посада, ПІБ повністю (називний)",t:"text",w:1,ph:"класний керівник 8-Б класу Шульга Ілона Михайлівна"},
+ {k:"isex",q:"Стать заявника (визначається за по батькові; можна змінити)",t:"one",o:O.sx},
+ {k:"adob",q:"Дата народження заявника",t:"date"},
+ {k:"iwhat",q:"Суть звернення (продовжує «про те, що …»)",t:"area",w:1,ph:"о 12 год 10 хв, під час перерви, проходячи повз чоловічу вбиральню, почула запах сигаретного диму…"},
+ {k:"i3",q:"Треті особи, про яких повідомлено (ПІБ повністю, дата народження)",t:"area",w:1,ph:"Симоненко Віталій Дмитрович, 10.07.2011 р.н."},
+ {k:"rway",q:"Як зареєстровано в ІКС ІПНП",t:"one",w:1,o:O.rway},
+ {k:"rdate",q:"Дата реєстрації в ІКС ІПНП",t:"date"},{k:"rtime",q:"Час реєстрації в ІКС ІПНП",t:"time"},
+ {k:"iplace",q:"Де відбулась подія",t:"one",w:1,o:O.iplace},
+ {k:"iplt",q:"Де саме (поза закладом)",t:"text",w:1,show:a=>a.iplace==="out",ph:"біля зупинки на вул. Шкільній"},
+ {k:"fix",q:"Вказати закріпленого за закладом інспектора",t:"one",o:O.yn},
+ {k:"fixn",q:"Закріплений інспектор, якщо це інший (посада, звання, ПІБ)",t:"text",w:1,show:a=>a.fix==="y"},
+ {k:"ipres",q:"Чи був закріплений інспектор у закладі на момент звернення",t:"one",o:O.pres,show:a=>a.fix==="y"},
+ {k:"iabs",q:"Причина відсутності (обов'язково)",t:"text",w:1,show:a=>a.fix==="y"&&a.ipres==="n",ph:"перебував на лікарняному / відвідував медичний заклад / був залучений до офіційного заходу"},
+ {k:"psex",q:"Стать інспектора (для слів «перебував / перебувала»)",t:"one",o:O.sx}
+];
+function locSch(full){
+  const w=String(full||"").split(/\s+/).filter(Boolean),NO={"ліцей":"ліцеї","гімназія":"гімназії","школа":"школі","колегіум":"колегіумі","комплекс":"комплексі","центр":"центрі","інтернат":"інтернаті","академія":"академії"};
+  const out=[];
+  for(let i=0;i<Math.min(w.length,5);i++){
+    const l=w[i].toLowerCase();
+    if(NO[l]){out.push(w[i][0]===w[i][0].toUpperCase()?cap(NO[l]):NO[l]);return out.concat(w.slice(i+1)).join(" ")}
+    if(/(ий|ій|а|я)$/.test(l)&&!/^[«"№І]/.test(w[i]))out.push(UD.phrase(w[i],"dat"));else return null}
+  return null}
+function regLine(d,lead){
+  const a=d.a,rup=nm(profile.rup)||PHL("підрозділ у профілі"),rd=a.rdate||d.eodate;
+  const e=`ЄО № ${d.eo||PHL("номер ЄО")} від ${dt(rd,"дату реєстрації в ІКС ІПНП")} о ${hmP(a.rtime,"час реєстрації в ІКС ІПНП")}`;
+  const pre=lead?(ua(rd)||PHL("дату реєстрації"))+" подію зареєстровано":"Подію зареєстровано";
+  if(a.rway==="duty")return `${pre} черговим ЧЧ ${rup} в ІКС ІПНП ${e}.`;
+  const w={rap:"за вмотивованим рапортом інспектора ССОБ",dev:"за допомогою логістичного пристрою",l102:"за дзвінком на лінію «102»"}[a.rway]||PHL("спосіб реєстрації");
+  return `${pre} в ІКС ІПНП ЧЧ ${rup} ${e} ${w}.`}
+GEN.s1=d=>{
+  const a=d.a,insG=nm(profile.gen)||UD.gen(inspFull())||PHL("посада й ПІБ інспектора (профіль)");
+  const s=appSex(a),who=nm(a.appl)||PHL("статус і ПІБ заявника"),dob=a.adob?ua(a.adob)+" р.н.":PHL("дату народження заявника");
+  const wh=tr(a.iwhat)||PHL("суть звернення");
+  const when=J(dt(a.idate,"дату надходження звернення"),"о "+hmP(a.itime,"час надходження звернення"));
+  const rel=sx(s,"яка","який"),rep=sx(s,"повідомила","повідомив"),g=UD.gramG(a.appl);
+  const how={
+   oral:`${sx(g,"звернулася","звернувся")} ${who}, ${dob}, ${rel} в усній формі ${rep} про те, що ${wh}.`,
+   hand:`${sx(g,"звернулася","звернувся")} ${who}, ${dob}, ${rel} у письмовій формі (наручно) ${rep} про те, що ${wh}.`,
+   phone:`${sx(g,"зателефонувала","зателефонував")} ${who}, ${dob}, ${rel} ${rep} про те, що ${wh}.`,
+   mail:`на електронну пошту ${insG} надійшов лист від ${who}, ${dob}, в якому повідомлено про те, що ${wh}.`,
+   "102":`через лінію «102» надійшло повідомлення від ${who}, ${dob}, в якому повідомлено про те, що ${wh}.`,
+   letter:`надійшов лист № ${a.lnum||PHL("номер листа")} від ${dt(a.ldate,"дату листа")} від ${who}, ${dob}, в якому повідомлено про те, що ${wh}.`
+  }[a.ich||"oral"];
+  const P=[];
+  P.push(a.ich==="mail"?`${when} ${how}`:`${when} до ${insG} ${how}`);
+  if(tr(a.i3))P.push("У повідомленні також йдеться про: "+tr(a.i3)+".");
+  P.push(regLine(d,false));
+  /* 1.5 окремим абзацом */
+  const full=schoolFull(d),ad=schoolAddr(d);
+  if(a.iplace==="in"||!a.iplace){
+    const loc=d.school>=0?locSch(full):null;
+    P.push(loc?`Подія відбулась в ${loc}, ${ad||PHL("адресу закладу освіти")}.`:`Подія відбулась на території ${full?schoolGen(d):PHL("назва закладу освіти")}, ${ad||PHL("адресу закладу освіти")}.`)}
+  else if(a.iplace==="out")P.push(sen("Подія відбулась "+(tr(a.iplt)||PHL("місце події")))+(full?` Заклад освіти: ${full}, ${ad||PHL("адреса закладу освіти")}.`:""));
+  if(a.fix!=="n"){
+    const isx=inspSex(d),ins=nm(a.fixn)||inspFull()||PHL("закріплений інспектор: посада, звання, ПІБ");
+    const st=a.ipres==="n"?`${sx(isx,"була відсутня","був відсутній")} в закладі освіти на момент надходження звернення у зв'язку із ${tr(a.iabs)||PHL("причина відсутності")}`:`${sx(isx,"перебувала","перебував")} на робочому місці`;
+    P.push(`За даним ЗЗСО закріплений та несе службу ${ins}, ${sx(isx,"яка","який")} ${a.ipres==="n"?st:"на момент надходження звернення "+st}.`)}
+  return P.join("\n")};
+
+/* ---------- списки-блоки ---------- */
+const emptyL=()=>({chron:[],facts:[],pers:[],m5a:[],m5i:[],hist:[],m8:[]});
+const FK={
+ shmd:{l:"ШМД",f:[{k:"brig",l:"Номер бригади ШМД"},{k:"doc",l:"Старший лікар / фельдшер (ПІБ)",w:1},{k:"diag",l:"Попередній діагноз (якщо встановлювався)",w:1},{k:"hosp",l:"Госпіталізація: назва закладу та адреса (якщо госпіталізовано)",w:1}]},
+ dsns:{l:"ДСНС",f:[{k:"brig",l:"Номер бригади"},{k:"chief",l:"Старший бригади (ПІБ)",w:1}]},
+ patrol:{l:"ПП / ПРПП",f:[{k:"call",l:"Позивний екіпажу"},{k:"num",l:"Номер екіпажу"},{k:"crew",l:"Склад: звання та ПІБ кожного поліцейського",t:"area",w:1}]},
+ sog:{l:"СОГ",f:[{k:"call",l:"Позивний екіпажу"},{k:"num",l:"Номер екіпажу"},{k:"chief",l:"Старший наряду (посада, звання, ПІБ)",w:1}]},
+ ssds:{l:"Спільне відвідування сім'ї",f:[{k:"date",l:"Дата відвідування",t:"date"},{k:"org",l:"ССДС чи Центр соціальних служб"},{k:"who",l:"Посада та ПІБ повністю",t:"area",w:1}]},
+ transfer:{l:"Передано від іншого підрозділу НПУ",f:[{k:"from",l:"Звідки (ДОП, СЮП, ПП, ПРПП…)"},{k:"d1",l:"Матеріали перебували з",t:"date"},{k:"d2",l:"по",t:"date"},{k:"meas",l:"Які заходи вжито ДО передачі до СОБ",t:"area",w:1}]},
+ item:{l:"Заборонений / небезпечний предмет",f:[{k:"what",l:"Що виявлено та опис (марка, назва)",w:1},{k:"whom",l:"У кого виявлено (статус, ПІБ)",w:1},{k:"how",l:"У який спосіб виявлено",w:1},{k:"by",l:"Ким вилучено і кому передано далі",w:1},{k:"vol",l:"Вилучив інспектор: дитина передала предмет добровільно",t:"chk"}]}
+};
+const LD={
+ pers:{sec:"s2",t:"Особи, які згадуються",h:"При першій згадці кожної особи: статус або посада, ПІБ повністю, дата народження (п. 2.3).",add:"Додати особу",f:[{k:"role",l:"Статус / посада",ph:"учень 9-А класу; класний керівник 8-Б класу; матір учня",w:1},{k:"name",l:"ПІБ повністю",w:1},{k:"dob",l:"Дата народження",t:"date"}]},
+ chron:{sec:"s2",t:"Хронологія подій",h:"Вкажіть дату й час кожної дії або обставини, які відбувались під час інциденту (п. 2.4).",add:"Додати подію",f:[{k:"date",l:"Дата",t:"date"},{k:"time",l:"Час",t:"time"},{k:"text",l:"Що відбулося",t:"area",w:1}]},
+ facts:{sec:"s2",t:"Залучені служби та особливі обставини",h:"Додайте блок, якщо викликали ШМД, ДСНС, ПП/ПРПП, СОГ, відвідували сім'ю зі ССДС, приймали матеріали від іншого підрозділу або вилучали предмет.",add:"Додати факт",kinds:FK},
+ m5a:{sec:"s5",t:"Адміністрацією закладу освіти",h:"Заходи, що вже вжито. Дата кожного заходу обов'язкова. Заплановане сюди не вписується, воно йде в розділ 8.",add:"Додати захід",f:[{k:"date",l:"Дата",t:"date"},{k:"text",l:"Що зроблено",t:"area",w:1,ph:"класним керівником виявлено факт куріння, про що повідомлено заступника директора з ВР"}]},
+ m5i:{sec:"s5",t:"Інспектором СОБ",h:"Опитування, запити, постанови й протоколи, дзвінки, виклики до школи, участь у комісіях і зборах.",add:"Додати захід",f:[{k:"date",l:"Дата",t:"date"},{k:"text",l:"Що зроблено",t:"area",w:1},{k:"inc",l:"Включити до розділу 8",t:"chk"}],quick:[["відібрано письмові пояснення від ","explain"],["проведено профілактичну бесіду з ","talk"],["повідомлено батьків (законних представників) ","par"],["складено протокол про адміністративне правопорушення ","prot"],["поінформовано службу у справах дітей ","ssd"],["поінформовано ювенальну превенцію ","juv"],["до роботи з дитиною залучено практичного психолога закладу освіти ","psy"]]},
+ hist:{sec:"s7",t:"Попередні контакти з поліцією",h:"Раніше проведена профілактика; раніше зареєстровані події за участю цих осіб; притягнення до адміністративної (протягом року) чи кримінальної відповідальності.",add:"Додати запис",kinds:{
+   prof:{l:"Профілактична робота",f:[{k:"who",l:"З ким проводилась (ПІБ)",w:1},{k:"date",l:"Дата",t:"date"},{k:"why",l:"Причина",w:1}]},
+   eo:{l:"Раніше зареєстрована подія",f:[{k:"no",l:"Номер ЄО"},{k:"date",l:"Дата реєстрації",t:"date"},{k:"qual",l:"Кваліфікація в ІПНП",w:1},{k:"desc",l:"Короткий опис події",t:"area",w:1}]},
+   liab:{l:"Відповідальність",f:[{k:"who",l:"Кого притягнуто (ПІБ, статус)",w:1},{k:"type",l:"Вид відповідальності",w:1,ph:"адміністративна за ч. 1 ст. 184 КУпАП / кримінальна за ст. …"},{k:"date",l:"Дата",t:"date"},{k:"sn",l:"Серія і номер матеріалу або відомості про кримінальну справу",w:1}],proto:1}}},
+ m8:{sec:"s8",t:"Заплановані заходи",h:"Якщо реагування не завершено й буде доповнення, вкажіть заплановане.",add:"Додати захід",f:[{k:"date",l:"На яку дату",t:"date"},{k:"text",l:"Що заплановано",t:"area",w:1,ph:"профілактичний захід із 9-А класом"}]}
+};
+const Lget=k=>{dv.L=dv.L||emptyL();return dv.L[k]=dv.L[k]||[]};
+function lsField(f,it,key,i){
+  const v=it[f.k],id=`ls-${key}-${i}-${f.k}`,wc=f.w?" w":"";
+  if(f.t==="chk")return `<div class="${wc.trim()}"><button type="button" class="btn sm lschk" data-lsc="${f.k}" aria-pressed="${!!v}">${esc(f.l)}</button></div>`;
+  const inp=f.t==="area"?`<textarea class="in" id="${id}" data-lf="${f.k}" style="min-height:70px" placeholder="${esc(f.ph||"")}">${esc(v||"")}</textarea>`:`<input class="in" id="${id}" data-lf="${f.k}" type="${f.t||"text"}" value="${esc(v||"")}" placeholder="${esc(f.ph||"")}">`;
+  return `<div class="${wc.trim()}"><label class="lbl" for="${id}">${esc(f.l)}</label>${inp}</div>`}
+function lsCard(key,it,i){
+  const D=LD[key],K=D.kinds?D.kinds[it.kind]:null,fs=K?K.f:D.f;
+  let extra="";
+  if(K&&K.proto){const ps=allProtocols();extra=`<div class="w"><label class="lbl" for="ls-${key}-${i}-p">Підтягнути з «Журналу протоколів»</label><select class="in" id="ls-${key}-${i}-p" data-lsp><option value="">— оберіть протокол —</option>${ps.map((p,j)=>`<option value="${j}">${esc(ua(p.date)+" · ст. "+p.art+" · "+p.ser+" "+p.num)}</option>`).join("")}</select></div>`}
+  return `<div class="lsc" data-lc="${i}"><div class="ch">${esc(D.t.replace(/^(.*)$/,"$1"))}${K?": "+esc(K.l):""} ${i+1}<button type="button" class="btn sm" data-lsdel="${i}">Прибрати</button></div><div class="f2">${fs.map(f=>lsField(f,it,key,i)).join("")}${extra}</div></div>`}
+function lsPaint(key){
+  const el=document.querySelector(`[data-ls="${key}"]`);if(!el)return;
+  const D=LD[key],L=Lget(key);
+  const addBtns=D.kinds?Object.entries(D.kinds).map(([k,K])=>`<button type="button" class="btn sm" data-lsadd="${k}">+ ${esc(K.l)}</button>`).join(" "):`<button type="button" class="btn sm" data-lsadd="">+ ${esc(D.add)}</button>`;
+  const quick=D.quick?`<div class="chips" style="margin-top:8px">${D.quick.map(([t,id])=>`<button type="button" data-lsq="${id}">${esc(t.replace(/\s+$/,"").replace(/^(.)/,s=>s.toUpperCase()))}</button>`).join("")}</div>`:"";
+  el.innerHTML=`<div class="lsh">${esc(D.t)}</div><p class="hint" style="margin:2px 0 8px">${esc(D.h)}</p>${L.map((it,i)=>lsCard(key,it,i)).join("")}<div class="acts" style="margin-top:8px;flex-wrap:wrap">${addBtns}</div>${quick}`}
+function lsPaintAll(){Object.keys(LD).forEach(lsPaint)}
+function lsMount(){
+  const hostOf={s2:"q-s2",s5:"q-s5",s7:"d-s7",s8:"q-s8"};
+  Object.entries(LD).forEach(([k,D])=>{
+    if(document.querySelector(`[data-ls="${k}"]`))return;
+    const h=document.getElementById(hostOf[D.sec]);if(!h)return;
+    const div=document.createElement("div");div.className="ls";div.dataset.ls=k;
+    if(D.sec==="s7"||D.sec==="s5")h.parentNode.insertBefore(div,h);else h.parentNode.insertBefore(div,h.nextSibling);
+  })}
+
+/* ---------- генератори блоків ---------- */
+const FG={
+ shmd:(f,d)=>{let t=`На місце події було викликано бригаду ШМД № ${tr(f.brig)||PHL("номер бригади ШМД")}, старший лікар/фельдшер ${tr(f.doc)||PHL("ПІБ старшого лікаря/фельдшера ШМД")}`;
+   if(tr(f.diag))t+=`, попередній діагноз: ${tr(f.diag)}`;
+   t+=".";if(tr(f.hosp))t+=` Учасника події госпіталізовано до ${tr(f.hosp)}.`;return t},
+ dsns:f=>`На місце події викликано ДСНС, бригада № ${tr(f.brig)||PHL("номер бригади ДСНС")}, старший бригади ${tr(f.chief)||PHL("ПІБ старшого бригади ДСНС")}.`,
+ patrol:f=>`На місці події працював екіпаж ПП/ПРПП, позивний ${tr(f.call)||PHL("позивний екіпажу")}, номер екіпажу ${tr(f.num)||PHL("номер екіпажу")}, у складі: ${tr(f.crew)||PHL("звання та ПІБ поліцейських")}.`,
+ sog:f=>`На місце події викликано СОГ, позивний ${tr(f.call)||PHL("позивний екіпажу")}, номер екіпажу ${tr(f.num)||PHL("номер екіпажу")}, старший наряду ${tr(f.chief)||PHL("посада, звання, ПІБ старшого наряду")}.`,
+ ssds:f=>`${ua(f.date)||PHL("дату відвідування")} здійснено спільне відвідування сім'ї за місцем проживання зі спеціалістами ${tr(f.org)||PHL("ССДС / Центру соціальних служб")}: ${tr(f.who)||PHL("посада та ПІБ спеціалістів")}.`,
+ transfer:f=>`Матеріали ЄО перебували на розгляді ${tr(f.from)||PHL("підрозділу НПУ")} у період з ${dt(f.d1,"початок періоду")} по ${dt(f.d2,"кінець періоду")}. До передачі матеріалів до СОБ цим підрозділом вжито такі заходи: ${tr(f.meas)||PHL("вжиті заходи")}.`,
+ item:f=>`${cap(tr(f.what)||PHL("що виявлено"))} виявлено у ${tr(f.whom)||PHL("кого виявлено")}${tr(f.how)?" "+tr(f.how):""}${tr(f.by)?". "+sen(f.by):"."}${f.vol?" Дитина передала предмет інспектору добровільно.":""}`
+};
+const factsText=d=>(Lget("facts")).map(f=>FG[f.kind]?FG[f.kind](f,d):"").filter(Boolean);
+const chronText=d=>[...Lget("chron")].filter(c=>nm(c.text)).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.time||"").localeCompare(b.time||"")).map(c=>sen(J(ua(c.date)||PHL("дату події"),c.time?"о "+hm(c.time):"",tr(c.text))));
+const persText=d=>{const p=Lget("pers").filter(x=>nm(x.name));if(!p.length)return"";return "У події фігурують: "+p.map(x=>J(tr(x.role)||PHL("статус особи"),nm(x.name),(x.dob?ua(x.dob)+" р.н.":PHL("дату народження "+shortName(x.name))))).join("; ")+"."};
+
+/* 2.2: як заявнику стало відомо */
+Object.values(QT).forEach(t=>{const i=t.q.findIndex(q=>q.k==="x2");const q={k:"src2",q:"Як заявнику стало відомо про подію (якщо не був очевидцем)",t:"text",w:1,ph:"звернувся учень / повідомили батьки / став свідком / побачив у стрічці TikTok"};
+  if(i>=0)t.q.splice(i,0,q);else t.q.push(q)});
+const gen2old=GEN.s2;
+GEN.s2=d=>{
+  const t=QT[d.type]||QT.other,a2={...d.a};
+  t.q.forEach(q=>{if(q.cs&&a2[q.k])a2[q.k]=csOut(d.a,q.k,q.cs)});
+  const base=t.g(d,a2).filter(Boolean);
+  const extra=[tr(d.a.src2)?"Заявнику про подію стало відомо "+tr(d.a.src2)+".":"",persText(d),...chronText(d),...factsText(d),d.a.x2?tr(d.a.x2)+".":""].filter(Boolean);
+  return [...base,...extra].join("\n")};
+
+/* ---------- Розділ 3: дитина й сім'я ---------- */
+const newKid0=newKid;
+newKid=function(){return{...newKid0(),status:"",sex:"",rec:"n",recd:"",sju:"n",sjud:"",sjo:"",vpo:"",noM:false,noF:false,noMr:"",noFr:"",ivd:"",ivp:"",ivt:"",ivtm:""}};
+const newPar0=newPar;
+newPar=function(){return{...newPar0(),kid:0}};
+const YN=(a,b)=>[["y",a],["n",b]];
+function chipRow(attr,key,cur,opts){return `<div class="chips">${opts.map(([v,l])=>`<button type="button" ${attr}="${key}" data-kv="${v}" aria-pressed="${cur===v}">${esc(l)}</button>`).join("")}</div>`}
+kidCard=function(k,i){
+  const g=kSex(k),guess=!k.sex&&UD.sexOf(k.name)?` <small class="mute">(визначено за по батькові)</small>`:"";
+  const vague=/(погана|неадекват|важка|складна|ненормальн)/i.test(k.char||"")?`<div class="hint miss" style="margin:4px 0 0">Загальні слова («погана», «неадекватна» поведінка) потребують уточнення: що саме мав на увазі автор характеристики (п. 3.5).</div>`:"";
+  return `<div class="card" data-kid="${i}"><div class="ch">Дитина ${i+1}<button class="btn sm" type="button" data-kdel="${i}">Прибрати</button></div>
+<div class="f2"><div class="w"><label class="lbl">Прізвище, ім'я, по батькові</label><input class="in" data-kf="name" value="${esc(k.name)}"></div>
+<div class="w"><span class="lbl">Стать${guess}</span>${chipRow("data-kc","sex",g,O.sx)}</div>
+<div><label class="lbl">Дата народження</label><input class="in" type="date" data-kf="dob" value="${esc(k.dob)}"></div>
+<div><label class="lbl">Клас (якщо відрізняється від загального)</label><input class="in" data-kf="grade" value="${esc(k.grade||"")}" placeholder="${esc(dv.grade||"9-А")}"></div>
+<div class="w"><label class="lbl">Сім'я проживає за адресою</label><input class="in" data-kf="addr" value="${esc(k.addr)}"></div>
+<div><label class="lbl">Телефон дитини (за наявності)</label><input class="in" type="tel" data-kf="phone" value="${esc(k.phone||"")}" placeholder="0XX XXX XX XX"></div>
+<div class="w"><label class="lbl">Характеристика з місця навчання</label><textarea class="in" data-kf="char" style="min-height:70px" placeholder="За місцем навчання характеризується як…">${esc(k.char)}</textarea>${vague}</div>
+<div class="w"><span class="lbl">Внутрішньошкільний облік</span>${chipRow("data-kc","rec",k.rec||"n",YN("перебуває","не перебуває"))}${k.rec==="y"?`<input class="in" type="date" data-kf="recd" value="${esc(k.recd||"")}" aria-label="Дата взяття на облік" style="margin-top:6px">`:""}</div>
+<div class="w"><span class="lbl">Профілактичний облік СЮП</span>${chipRow("data-kc","sju",k.sju||"n",YN("перебуває","не перебуває"))}${k.sju==="y"?`<input class="in" type="date" data-kf="sjud" value="${esc(k.sjud||"")}" aria-label="Дата взяття на облік" style="margin-top:6px">`:""}</div>
+<div class="w"><span class="lbl">Сім'я на обліку як СЖО</span>${chipRow("data-kc","sjo",k.sjo||"",YN("перебуває","не перебуває"))}<div class="hint miss" style="margin:4px 0 0">Статус СЖО перевіряється через ССДС, а не зі слів батьків (п. 3.3).</div></div>
+<div class="w"><span class="lbl">Статус ВПО (достатньо слів батьків)</span>${chipRow("data-kc","vpo",k.vpo||"",YN("наявний","не має"))}</div>
+<div class="w"><span class="lbl">Батьки відсутні</span><div class="chips"><button type="button" data-kc="noM" data-kv="1" aria-pressed="${!!k.noM}">Матір відсутня</button><button type="button" data-kc="noF" data-kv="1" aria-pressed="${!!k.noF}">Інформація про батька відсутня</button></div>${k.noM?`<input class="in" data-kf="noMr" value="${esc(k.noMr||"")}" placeholder="причина (необов'язково)" style="margin-top:6px">`:""}${k.noF?`<input class="in" data-kf="noFr" value="${esc(k.noFr||"")}" placeholder="причина, напр.: після розлучення не підтримує зв'язків із сім'єю" style="margin-top:6px">`:""}</div>
+<div class="w"><div class="lsh" style="margin-top:6px">Опитування дитини (виводиться в кінці блоку)</div></div>
+<div><label class="lbl">Дата опитування</label><input class="in" type="date" data-kf="ivd" value="${esc(k.ivd||"")}"></div>
+<div><label class="lbl">Час (близько)</label><input class="in" type="time" data-kf="ivtm" value="${esc(k.ivtm||"")}"></div>
+<div class="w"><label class="lbl">В присутності кого (у родовому відмінку)</label><input class="in" data-kf="ivp" value="${esc(k.ivp||"")}" placeholder="матері Симоненко Ю. П."></div>
+<div class="w"><label class="lbl">Що пояснила дитина (продовжує «пояснив, що…»)</label><textarea class="in" data-kf="ivt" style="min-height:90px">${esc(k.ivt||"")}</textarea></div></div></div>`};
+parCard=function(p,i){
+  const kidSel=dv.kids.length>1?`<div><label class="lbl">Чий це батько/мати</label><select class="in" data-pf="kid">${dv.kids.map((k,j)=>`<option value="${j}"${(p.kid||0)===j?" selected":""}>Дитина ${j+1}${nm(k.name)?" · "+esc(shortName(k.name)):""}</option>`).join("")}</select></div>`:"";
+  return `<div class="card" data-par="${i}"><div class="ch"><select class="in" data-pf="role" style="width:auto;height:38px" aria-label="Хто це">${["Мати","Батько","Опікун","Піклувальник","Бабуся","Дідусь"].map(r=>`<option${r===p.role?" selected":""}>${r}</option>`).join("")}</select><button class="btn sm" type="button" data-pdel="${i}">Прибрати</button></div><div class="f2"><div class="w"><label class="lbl">Прізвище, ім'я, по батькові</label><input class="in" data-pf="name" value="${esc(p.name)}"></div><div><label class="lbl">Дата народження</label><input class="in" type="date" data-pf="dob" value="${esc(p.dob)}"></div><div><label class="lbl">Телефон</label><input class="in" type="tel" data-pf="phone" value="${esc(p.phone)}"></div>${kidSel}<div class="w"><label class="lbl">Адреса (якщо відрізняється від дитини)</label><input class="in" data-pf="addr" value="${esc(p.addr)}"></div><div class="w"><label class="lbl">Місце роботи й інше (напр., виховує дитину самостійно)</label><input class="in" data-pf="work" value="${esc(p.work)}" placeholder="працює супервізором у компанії «…»"></div></div></div>`};
+const PRL={"Мати":"Матір","Батько":"Батько","Опікун":"Опікун","Піклувальник":"Піклувальник","Бабуся":"Бабуся","Дідусь":"Дідусь"};
+kidsText=function(d){
+  const P=[],sg=schoolGen(d),ks=d.kids.filter(k=>nm(k.name));
+  if(!ks.length)P.push({k:"p",r:[{t:"Дитина:",b:1},{t:" "+PHL("ПІБ та дані дитини")}]});
+  ks.forEach(k=>{
+    const i=d.kids.indexOf(k),pre=ks.length>1?"Дитина "+(ks.indexOf(k)+1)+":":"Дитина:",s=kSex(k)||"f";
+    const lw=s==="m"?"учень":"учениця";
+    let t=` ${nm(k.name)}, ${k.dob?ua(k.dob)+" р.н.":PHL("дату народження дитини")}, ${lw}${cls(k.grade?k:d)} ${sg}.`;
+    if(nm(k.char))t+=" "+sen(k.char);
+    if(k.rec===undefined&&nm(k.status))t+=" "+sen(k.status);
+    else{
+      const r=k.rec||"n",sj=k.sju||"n";
+      if(r==="n"&&sj==="n")t+=" На внутрішньошкільному обліку, а також профілактичному обліку СЮП не перебуває.";
+      else{
+        t+=r==="y"?` Перебуває на внутрішньошкільному обліку з ${dt(k.recd,"дату взяття на облік")}.`:" На внутрішньошкільному обліку не перебуває.";
+        t+=sj==="y"?` Перебуває на профілактичному обліку СЮП з ${dt(k.sjud,"дату взяття на облік СЮП")}.`:" На профілактичному обліку СЮП не перебуває."}}
+    if(nm(k.phone))t+=" Тел.: "+nm(k.phone)+".";
+    P.push({k:"p",r:[{t:pre,b:1},{t}]});
+    const pars=d.pars.filter(p=>(p.kid||0)===i&&nm(p.name));
+    pars.forEach(p=>{
+      const lab=PRL[p.role]||p.role;
+      let t2=` ${nm(p.name)}, ${p.dob?ua(p.dob)+" р.н.":PHL("дату народження ("+lab.toLowerCase()+")")}`;
+      if(nm(p.work))t2+=", "+tr(p.work);
+      if(nm(p.addr))t2+=", проживає за адресою: "+tr(p.addr);
+      if(nm(p.phone))t2+=", контактний номер телефону: "+nm(p.phone);
+      P.push({k:"p",r:[{t:lab+":",b:1},{t:t2+"."}]})});
+    if(k.noM)P.push({k:"p",r:[{t:"Матір відсутня"+(nm(k.noMr)?" ("+tr(k.noMr)+")":"")+"."}]});
+    if(k.noF)P.push({k:"p",r:[{t:"Інформація про батька відсутня"+(nm(k.noFr)?": "+tr(k.noFr):"")+"."}]});
+    if(!pars.length&&!k.noM&&!k.noF)P.push({k:"p",r:[{t:PHL("дані батьків (або позначте, що вони відсутні)")}]});
+    let f=`Сім'я проживає за адресою: ${nm(k.addr)?tr(k.addr):PHL("адресу проживання сім'ї")}.`;
+    if(k.vpo===undefined&&k.sjo===undefined){}
+    else if(k.sjo==="n"&&k.vpo==="n")f+=" Сім'я на обліку як СЖО, ВПО – не перебуває.";
+    else{
+      f+=k.sjo==="y"?" Сім'я перебуває на обліку як СЖО (за інформацією ССДС).":k.sjo==="n"?" Сім'я на обліку як СЖО не перебуває.":" "+PHL("чи перебуває сім'я на обліку СЖО (перевірити через ССДС)");
+      f+=k.vpo==="y"?" Сім'я має статус ВПО (зі слів батьків).":k.vpo==="n"?" Статус ВПО сім'я не має.":" "+PHL("статус ВПО (зі слів батьків)")}
+    P.push({k:"p",r:[{t:f}]});
+    if(nm(k.ivt)||k.ivd){
+      const pres=String(k.ivp||"").trim().replace(/[,;\s]+$/,""),acc=shortName(UD.fioAcc(k.name,s));
+      P.push({k:"p",r:[{t:`${dt(k.ivd,"дату опитування дитини")}${k.ivtm?" близько "+hm(k.ivtm):""}${pres?" в присутності "+pres:""} було опитано ${s==="m"?"неповнолітнього":"неповнолітню"} ${acc}, ${s==="m"?"який пояснив":"яка пояснила"}, що ${tr(k.ivt)||PHL("пояснення дитини")}.`}]})}
+  });
+  return P.concat(textParas(d.s3))};
+
+/* ---------- Розділ 4 ---------- */
+const sexIdx={f:"яка пояснила",m:"який пояснив",pl:"які пояснили"};
+GEN.s4=d=>[...(d.expl||[])].filter(e=>(tr(e.who)||tr(e.text))&&e.signed!==false).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999")).map(e=>{
+  const dtx=ua(e.date)||PHL("дату опитування");
+  if(!e.n2)return `${dtx} інспектором ССОБ ${profile.fio?shortName(UD.fio(profile.fio,"ins")):PHL("прізвище інспектора")} відібрано пояснення у **${nm(e.who)||PHL("ПІБ опитуваного")}**${tr(e.role)?", "+tr(e.role):""}${nm(e.phone)?", тел. "+nm(e.phone):""}, ${sexIdx[e.sex]||sexIdx.f}, що ${tr(e.text)||PHL("зміст пояснень")}.`;
+  const last={f:"остання повідомила",m:"останній повідомив",pl:"останні повідомили"}[e.sex||"f"];
+  return `${dtx} під час опитування ${tr(e.role)?tr(e.role)+" – ":""}**${nm(e.who)||PHL("ПІБ опитуваного")}**${nm(e.phone)?" (тел. "+nm(e.phone)+")":""}, ${last}, що ${tr(e.text)||PHL("зміст пояснень")}.`}).join("\n");
+const explCard0=explCard;
+explCard=function(e,i){
+  return explCard0(e,i).replace(/ПІБ у родовому відмінку/,e.n2?"ПІБ у називному відмінку":"ПІБ у родовому відмінку").replace(/Хто ця особа/,e.n2?"Хто ця особа (родовий: «матері Симоненка В. Д.»)":"Хто ця особа").replace('<div class="f2">',`<div class="f2"><div><label class="lbl">Дата опитування (обов'язково)</label><input class="in" type="date" data-ef="date" value="${esc(e.date||"")}"></div><div><span class="lbl">Письмове, з підписом особи</span><div class="chips"><button type="button" data-esig="1" aria-pressed="${e.signed!==false}">так, є підпис</button><button type="button" data-esig="0" aria-pressed="${e.signed===false}">ні (усна розмова)</button></div></div>`)};
+
+/* ---------- Розділ 5 ---------- */
+QS.s5.q=[{k:"x5",q:"Додатково (довільний текст, якщо потрібно)",t:"area",w:1}];
+const lines5=(arr,lab)=>{const L=[...arr].filter(x=>nm(x.text)).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
+  return L.map((x,j)=>(j?"":"**"+lab+"** ")+`${ua(x.date)||PHL("дату заходу")} ${dang(x.text)}.`)};
+GEN.s5=d=>{const a=d.a;return [...lines5(Lget("m5a"),"Адміністрацією ЗЗСО:"),...lines5(Lget("m5i"),"Інспектором СОБ:"),a.x5?tr(a.x5)+".":""].filter(Boolean).join("\n")};
+
+/* ---------- Розділ 7 ---------- */
+const histText=d=>Lget("hist").map(h=>{
+  if(h.kind==="prof")return `${ua(h.date)||PHL("дату профілактичної роботи")} із ${nm(h.who)||PHL("ким проводилась")} проводилась профілактична робота: ${tr(h.why)||PHL("причина")}.`;
+  if(h.kind==="eo")return `ЄО № ${nm(h.no)||PHL("номер ЄО")} від ${dt(h.date,"дату реєстрації ЄО")}${nm(h.qual)?" «"+tr(h.qual)+"»":""}. ${sen(h.desc||PHL("короткий опис події"))}`;
+  if(h.kind==="liab")return `${nm(h.who)||PHL("кого притягнуто")} ${ua(h.date)||PHL("дату")} притягнуто до відповідальності: ${tr(h.type)||PHL("вид відповідальності")}, ${tr(h.sn)||PHL("серія і номер матеріалу")}.`;
+  return""}).filter(Boolean);
+
+/* ---------- Розділ 8 ---------- */
+O.fin=[["full","опрацьовано в повному обсязі"],["cont","реагування триває"]];
+QS.s8.q=[
+ {k:"est",q:"Що встановлено або спростовано і в який спосіб (продовжує «встановлено, що…»)",t:"area",w:1,ph:"неповнолітній 25.10.2026 попросив знайомого придбати пачку цигарок; за результатами опитування матері…"},
+ {k:"ret",q:"Чи повернуто дитину до навчального процесу?",t:"one",w:1,big:1,req:1,o:O.ret},
+ {k:"retd",q:"Станом на дату",t:"date",show:a=>!!a.ret&&a.ret!=="na"},
+ {k:"retf",q:"Як навчається",t:"one",o:O.retf,show:a=>a.ret==="yes"},
+ {k:"retr",q:"Причина",t:"text",w:1,show:a=>a.ret==="no",ph:"дитина перебуває на лікуванні"},
+ {k:"retn",q:"Що робитиметься далі",t:"text",w:1,show:a=>a.ret==="no"},
+ {k:"nxt",q:"Вказати, хто займатиметься подальшим розглядом",t:"one",o:O.yn},
+ {k:"x8",q:"Додатково (протокол, рішення тощо)",t:"area",w:1},
+ {k:"fin",q:"Стан реагування",t:"one",w:1,big:1,o:O.fin}];
+GEN.s8=d=>{
+  const a=d.a,P=[];
+  P.push(regLine(d,true));
+  if(tr(a.est))P.push(`В ході опрацювання події інспектором СОБ встановлено, що ${tr(a.est)}.`);
+  Lget("m5i").filter(x=>nm(x.text)&&x.inc!==false).forEach(x=>P.push(`${ua(x.date)||PHL("дату заходу")} ${dang(x.text)}.`));
+  const st=a.retd?"Станом на "+ua(a.retd)+" ":"На даний час ";
+  if(a.ret==="yes")P.push(`${st}${kid(d)?kid(d)+" "+A(d,"повернута","повернутий","повернуті"):"дитину повернуто"} до навчального процесу${a.retf?", який здійснюється "+{o:"в очному форматі",d:"у дистанційному форматі",m:"у змішаному форматі"}[a.retf]:""}.`);
+  else if(a.ret==="no")P.push(`${st}${kid(d)?kid(d)+" до навчального процесу не "+A(d,"повернута","повернутий","повернуті"):"дитину до навчального процесу не повернуто"}.${a.retr?" Причина: "+tr(a.retr)+".":""}${a.retn?" "+sen(a.retn):""}`);
+  else if(a.ret==="na")P.push(`Освітній процес ${kid(d)?kid(d):"дитини"} не переривався, ${A(d,"учениця продовжує","учень продовжує","учні продовжують")} навчання у звичайному режимі.`);
+  if(a.nxt==="y")P.push(`Подальшим збором, розглядом та прийняттям рішення займатиметься ${inspFull()||PHL("інспектор")}.`);
+  if(tr(a.x8))P.push(tr(a.x8)+(/[.!?]$/.test(a.x8.trim())?"":"."));
+  Lget("m8").filter(x=>nm(x.text)).forEach(x=>P.push(`На ${dt(x.date,"дату заходу")} заплановано ${tr(x.text)}.`));
+  if(a.fin==="full")P.push("Подію опрацьовано в повному обсязі, подальшого реагування поліції не потребує.");
+  else if(a.fin==="cont")P.push("Реагування триває, після завершення буде надано доповнення.");
+  return P.join("\n")};
+
+/* ---------- збирання документа ---------- */
+const S6X={bul:"Дата комісії (або запланованого засідання), члени комісії, розглянуті питання, підтверджені й спростовані факти, дата та номер протоколу.",ver:"",obj:"Що виявлено (з описом, маркою), у кого, у який спосіб, ким тимчасово вилучено й кому передано.",fight:"Де, коли й між ким. За виклику ШМД: бригада, старший лікар/фельдшер, діагноз, госпіталізація чи відмова, домедична допомога.",sub:"Що виявлено (з описом), у кого, у який спосіб, ким тимчасово вилучено й кому передано."};
+const buildDoc0=buildDoc;
+buildDoc=function(d){
+  const M=buildDoc0(d);
+  const H=t=>({k:"p",r:[{t,b:1}]});
+  const ren={"1. Інформація про подію":"1. Інформація про подію:","2. Обставини події":"2. Обставини події:","3. Інформація про дитину (дітей) та склад сім'ї":"3. Інформація про дитину та склад сім'ї:","4. Пояснення інших осіб":"4. Пояснення інших осіб:","5. Вжиті заходи":"5. Вжиті заходи:","6. Додаткова інформація (за потреби)":"6. Додаткова інформація:"};
+  M.forEach(p=>{if(p.k==="p"&&p.r.length===1&&p.r[0].b&&ren[p.r[0].t])p.r[0].t=ren[p.r[0].t]});
+  const i7=M.findIndex(p=>p.k==="p"&&p.r[0]&&p.r[0].b&&/^7\. /.test(p.r[0].t));
+  const i8=M.findIndex(p=>p.k==="p"&&p.r[0]&&p.r[0].b&&/^8\. /.test(p.r[0].t));
+  if(i7>=0&&i8>i7){
+    const txt=tr(d.s7)==="Інформація відсутня"?"":nm(d.s7);
+    const body=[...histText(d).map(t=>({k:"p",r:[{t}]})),...textParas(txt)];
+    M.splice(i7+1,i8-i7-1,...(body.length?body:[{k:"p",r:[{t:"Інформація відсутня"}]}]));
+    M[i7].r[0].t="7. Історія попередніх контактів із поліцією:"}
+  /* ЄО із первинною кваліфікацією */
+  const ie=M.findIndex(p=>p.k==="p"&&p.r[0]&&p.r[0].b&&/^ЄО № /.test(p.r[0].t));
+  if(ie>=0&&!nm(d.eo))M[ie].r[0].t=M[ie].r[0].t.replace("ЄО № ___",()=>"ЄО № "+PHL("номер ЄО"));
+  if(ie>=0&&nm(d.ipnp))M[ie].r[0].t+=" «"+tr(d.ipnp)+"»";
+  return M};
+
+/* ---------- перегляд, перевірки ---------- */
+sheetHtml=function(M){
+  const R=r=>r.map(x=>{let h=esc(x.t).replace(PHRE,m=>m==="___"?'<span class="ph">___</span>':`<span class="ph" title="${m.replace(/^\[не вказано: ?|\]$/g,"").replace(/"/g,"&quot;")}">${m}</span>`);if(x.b)h="<b>"+h+"</b>";if(x.i)h="<i>"+h+"</i>";return h}).join("");
+  return M.map(p=>p.k==="gap"?'<div class="gap"></div>':p.k==="sl"?`<p class="sl"><span>${R(p.r)}</span><span>${R(p.r2)}</span></p>`:`<p class="${p.k==="p"?"":p.k}">${R(p.r)}</p>`).join("")};
+paintFin=function(){
+  if(!dv)return;
+  const txt=docText(buildDoc(dv)),found=txt.match(PHRE)||[];
+  const labels=[...new Set(found.filter(x=>x!=="___").map(x=>x.replace(/^\[не вказано: ?|\]$/g,"")))];
+  const blank=found.filter(x=>x==="___").length;
+  const probs=[!dv.eo.trim()&&"номер ЄО",!dv.a.ret&&"повернення до навчання (розділ 8)",!dv.a.fin&&"стан реагування (розділ 8)",
+    labels.length&&`не вказано: ${labels.slice(0,10).join("; ")}${labels.length>10?" та ще "+(labels.length-10):""}`,
+    blank&&`${blank} ${plural(blank,"незаповнене місце","незаповнені місця","незаповнених місць")} «___»`,
+    (dv.expl||[]).some(e=>e.signed===false)&&"пояснення без підпису не потрапляють у довідку"].filter(Boolean);
+  const c=$("fin-check");c.textContent=probs.length?"Перед надсиланням заповніть: "+probs.join("; ")+".":"Довідку заповнено. Можна формувати Word і надсилати керівнику.";c.className="hint"+(probs.length?" miss":"");
+  const short=txt.length>3500?txt.slice(0,3500)+"…\n(повний текст у файлі Word)":txt;
+  $("fin-tg").href="https://t.me/share/url?url="+encodeURIComponent("Довідка ЄО № "+(dv.eo||"—"))+"&text="+encodeURIComponent(short);
+  $("fin-wa").href="https://wa.me/?text="+encodeURIComponent(short)};
+
+/* ---------- збереження: вимога поля ret лишається, додається fin ---------- */
+$("ed-save").addEventListener("click",e=>{
+  if(dv.eo.trim()&&dv.a.ret&&!dv.a.fin){e.stopImmediatePropagation();toast("Вкажіть у розділі 8, чи подію опрацьовано в повному обсязі");$("q-s8").scrollIntoView({block:"center"})}},true);
+
+/* ---------- нові довідки й старі чернетки ---------- */
+const newDov0=newDov;
+newDov=function(s,dt0){const d=newDov0(s,dt0);d._v=2;d.L=emptyL();d.ipnp="";d.s7="";
+  Object.assign(d.a,{_v:2,ich:"oral",rway:"rap",rdate:dt0||today0(),fix:"y",ipres:"y"});
+  d.kids=[newKid()];d.pars=[newPar()];return d};
+const upgrade0=upgradeDov;
+upgradeDov=function(d){
+  d=upgrade0(d);
+  if(d._v===2){d.L=d.L||emptyL();return d}
+  d._v=2;d.L=emptyL();d.ipnp=d.ipnp||"";d.a._v=2;
+  ["s1","s2","s4","s5","s8"].forEach(s=>{if(nm(d[s]))d.man[s]=true});
+  Object.entries(CSMAP).forEach(([t,m])=>Object.keys(m).forEach(k=>{if(nm(d.a[k])&&!d.a[k+"_o"])d.a[k+"_o"]=d.a[k]}));
+  if(!d.a.rway)d.a.rway="rap";if(!d.a.rdate)d.a.rdate=d.eodate;
+  if(nm(d.s7)==="Інформація відсутня")d.s7="";
+  d.kids.forEach(k=>{if(k.rec===undefined){k.rec="n";k.sju="n";k.sex=k.sex||"";k.legacy=1}});
+  return d};
+
+/* ---------- події інтерфейсу ---------- */
+const ed=$("ed-form");
+ed.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.qo){dv.a[t.dataset.qo+"_o"]=t.value;e.stopPropagation();dvTouch();return}
+  if(t.dataset.qa&&dv.type&&t.closest("#q-s2,#q-s1")){
+    const q=[...qList("s2")].find(x=>x.k===t.dataset.qa&&x.cs);
+    if(q){dv.a[q.k]=t.value;const o=t.closest(".q").querySelector("[data-qo]");if(o&&!nm(dv.a[q.k+"_o"]))o.value=UD.phrase(t.value,q.cs)}}
+  const c=t.closest("[data-lc]");
+  if(c&&t.dataset.lf){const ls=c.closest("[data-ls]");Lget(ls.dataset.ls)[+c.dataset.lc][t.dataset.lf]=t.value;e.stopPropagation();dvTouch();return}
+  if(t.id==="d-who"){dv.whoM=true}
+  if(t.id==="d-ipnp"){dv.ipnp=t.value;e.stopPropagation();dvTouch();return}
+},true);
+ed.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.lsp!==undefined){
+    const c=t.closest("[data-lc]"),key=t.closest("[data-ls]").dataset.ls,p=allProtocols()[+t.value];
+    if(p){const it=Lget(key)[+c.dataset.lc];it.type="адміністративна: "+(p.part?"ч. "+p.part+" ":"")+"ст. "+p.art+" КУпАП";it.date=p.date;it.sn="серія "+p.ser+" № "+p.num;lsPaint(key);dvTouch()}}
+  if(t.dataset.pf==="kid"){dv.pars[+t.closest("[data-par]").dataset.par].kid=+t.value;dvTouch()}
+});
+ed.addEventListener("click",e=>{
+  const t=e.target;
+  const add=t.closest("[data-lsadd]");
+  if(add){const key=add.closest("[data-ls]").dataset.ls,it={};if(LD[key].kinds)it.kind=add.dataset.lsadd;if(key==="m5i"||key==="m5a"||key==="m8")it.date=key==="m8"?"":today0();if(key==="m5i")it.inc=true;if(key==="facts"&&it.kind==="item")it.vol=true;
+    Lget(key).push(it);lsPaint(key);dvTouch();const last=document.querySelector(`[data-ls="${key}"] .lsc:last-of-type input, [data-ls="${key}"] .lsc:last-of-type textarea`);last&&last.focus();return}
+  const del=t.closest("[data-lsdel]");
+  if(del){const key=del.closest("[data-ls]").dataset.ls;Lget(key).splice(+del.dataset.lsdel,1);lsPaint(key);dvTouch();return}
+  const chk=t.closest("[data-lsc]");
+  if(chk){const c=chk.closest("[data-lc]"),key=chk.closest("[data-ls]").dataset.ls,it=Lget(key)[+c.dataset.lc];it[chk.dataset.lsc]=!(it[chk.dataset.lsc]!==false&&it[chk.dataset.lsc]);chk.setAttribute("aria-pressed",!!it[chk.dataset.lsc]);dvTouch();return}
+  const q=t.closest("[data-lsq]");
+  if(q){const map=Object.fromEntries(LD.m5i.quick.map(([tx,id])=>[id,tx]));Lget("m5i").push({date:today0(),text:map[q.dataset.lsq].trim()+" ",inc:!["explain"].includes(q.dataset.lsq)});lsPaint("m5i");dvTouch();return}
+  const kc=t.closest("[data-kc]");
+  if(kc){const card=kc.closest("[data-kid]"),k=dv.kids[+card.dataset.kid],f=kc.dataset.kc,v=kc.dataset.kv;
+    if(v==="1")k[f]=!k[f];else k[f]=(k[f]===v&&f!=="sex")?"":v;
+    card.outerHTML=kidCard(k,+card.dataset.kid);dvTouch();return}
+  const sg=t.closest("[data-esig]");
+  if(sg){const c=sg.closest("[data-ex]");dv.expl[+c.dataset.ex].signed=sg.dataset.esig==="1";c.querySelectorAll("[data-esig]").forEach(b=>b.setAttribute("aria-pressed",b===sg));dvTouch();return}
+  const s6=t.closest("[data-s6t]");
+  if(s6){const k=s6.dataset.s6t,inp=$("d6-"+k);
+    if(s6.dataset.v==="no"){dv.s6[k]="Інформація відсутня";inp.value=dv.s6[k]}
+    else{if(dv.s6[k]==="Інформація відсутня"){dv.s6[k]="";inp.value=""}inp.focus()}
+    paintS6t();dvTouch();return}
+  const dup=t.closest("[data-s6dup]");
+  if(dup){const k=dup.dataset.s6dup,a=dv.a,fs=factsText(dv);
+    const base=k==="fight"?sen(J(whenA(a)||PHL("дата й час"),a.eplace||PHL("місце"),"між",(a.parts?csOut(a,"parts","ins"):"")||PHL("учасниками"),"відбулась подія")):"";
+    const pick2=k==="fight"?fs.filter(x=>/ШМД|госпіталізовано/.test(x)):fs.filter(x=>/виявлено у/.test(x));
+    dv.s6[k]=[base,...pick2].filter(Boolean).join(" ")||"Інформація відсутня";$("d6-"+k).value=dv.s6[k];paintS6t();dvTouch()}
+});
+$("d-expl-add").addEventListener("click",()=>{const e=dv.expl[dv.expl.length-1];if(e){e.n2=true;paintExpl();dvTouch()}});
+$("d-kid-add").addEventListener("click",()=>{$("d-pars").innerHTML=dv.pars.map(parCard).join("")});
+ed.addEventListener("click",e=>{if(e.target.closest("[data-kdel]"))$("d-pars").innerHTML=dv.pars.map(parCard).join("")});
+
+/* ---------- гендер: стать першої дитини визначає «учениця/учень» ---------- */
+function syncWho(){
+  if(!dv||dv.whoM)return;
+  const ks=dv.kids.filter(k=>nm(k.name));let w=dv.who;
+  if(ks.length>1)w="pl";else if(ks.length===1){const s=kSex(ks[0]);if(s)w=s}
+  if(w!==dv.who){dv.who=w;const el=$("d-who");if(el)el.value=w;retitle()}}
+function paintSex(){
+  if(!dv)return;
+  const set=(sel,eff)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute("aria-pressed",b.dataset.qv===eff||b.dataset.kv===eff));
+  set("[data-qk=isex]",dv.a.isex||UD.sexOf(dv.a.appl));
+  set("[data-qk=psex]",dv.a.psex||UD.sexOf(profile.fio));
+  document.querySelectorAll("[data-kid]").forEach(c=>{const k=dv.kids[+c.dataset.kid];if(!k)return;c.querySelectorAll('[data-kc=sex]').forEach(b=>b.setAttribute("aria-pressed",b.dataset.kv===kSex(k)))})}
+const dvTouch0=dvTouch;
+dvTouch=function(){syncWho();dvTouch0();paintS6t();paintSex()};
+
+/* ---------- розділ 6: перемикачі ---------- */
+function paintS6t(){
+  if(!dv)return;
+  S6.forEach(([k])=>{
+    const box=$("s6-"+k);if(!box)return;
+    let row=box.querySelector(".s6t");
+    if(!row){row=document.createElement("div");row.className="s6t";box.insertBefore(row,box.querySelector("input"));
+      const hint=S6X[k]?`<div class="hint" style="margin:0 0 6px">${esc(S6X[k])}</div>`:"";
+      row.innerHTML=hint+`<div class="chips"><button type="button" data-s6t="${k}" data-v="no">Немає</button><button type="button" data-s6t="${k}" data-v="yes">Є інформація</button>${(k==="fight"||k==="sub"||k==="obj")?`<button type="button" class="btn sm" data-s6dup="${k}">Взяти зі 2-го розділу</button>`:""}</div>`}
+    const none=!nm(dv.s6[k])||dv.s6[k]==="Інформація відсутня";
+    row.querySelector('[data-v="no"]').setAttribute("aria-pressed",none);
+    row.querySelector('[data-v="yes"]').setAttribute("aria-pressed",!none)})}
+
+/* ---------- шапка, підказки, профіль ---------- */
+const IPNP=["Звернення інформаційного характеру","Нещасний випадок","Бійка","Конфлікт","Булінг (цькування)","Куріння","Невідвідування закладу освіти","Виявлення забороненого предмета","Виявлення небезпечного предмета","Самовільне залишення закладу освіти","Залучення до протиправної діяльності"];
+function mountStatic(){
+  if(!$("d-ipnp")){
+    const eo=$("d-eodate").parentNode;
+    eo.insertAdjacentHTML("afterend",`<div class="w"><label class="lbl" for="d-ipnp">Первинна кваліфікація в ІПНП (виводиться в лапках біля номера ЄО)</label><input class="in" id="d-ipnp" list="ipnp-l" placeholder="Звернення інформаційного характеру"><datalist id="ipnp-l">${IPNP.map(x=>`<option value="${x}">`).join("")}</datalist></div>`)}
+  const H={1:"Дата й час фактичного надходження звернення, від кого (ПІБ повністю, дата народження) і в який спосіб. Заклад і закріплений інспектор подаються окремим абзацом.",
+   2:"Де? Коли? Хто? Що зробив? Щодо кого? У який спосіб? Дотримуйтесь хронології. Особи при першій згадці: повні ПІБ, дата народження, статус.",
+   3:"Дитина: ПІБ, дата народження, клас і заклад, обліки з датами. Дані батьків повні; якщо когось немає, позначте це. Опитування дитини виводиться в кінці блоку.",
+   4:"Лише письмові пояснення з підписом. На початку кожного обов'язкова дата опитування. Телефонні й усні розмови без фіксації сюди не вносяться.",
+   5:"Два блоки: що зробила адміністрація закладу й що зробив інспектор. У кожного заходу є дата. Заплановане сюди не вписується.",
+   6:"Булінг: комісія й протокол. Предмети: що, у кого, як виявлено, хто вилучив. Бійка: де, коли, між ким, ШМД. Нічого немає: «Інформація відсутня».",
+   7:"Раніше проведена профілактика, раніше зареєстровані події за участю цих осіб, притягнення до адміністративної чи кримінальної відповідальності.",
+   8:"а) де й коли зареєстровано; б) що встановлено; в) які заходи вжито; г) якщо реагування не завершено, що заплановано."};
+  document.querySelectorAll("#ed-form .sec h2").forEach(h2=>{
+    const n=parseInt(h2.textContent);if(!H[n])return;
+    let p=h2.nextElementSibling;
+    if(!p||!p.classList.contains("hint")){p=document.createElement("p");p.className="hint";h2.after(p)}
+    if(n!==2)p.textContent=H[n];else{const x=$("q-s2-h");x.dataset.base=H[n]}});
+  if(!$("pf-gen-auto")){
+    $("pf-gen").insertAdjacentHTML("afterend",`<div class="acts" style="margin-top:6px"><button class="btn sm" type="button" id="pf-gen-auto">Відмінити автоматично з посади, звання й ПІБ</button></div>`);
+    $("pf-gen-auto").addEventListener("click",()=>{const v=UD.gen(J($("pf-pos").value,$("pf-rank2").value,$("pf-fio").value));$("pf-gen").value=v;$("pf-gen").dispatchEvent(new Event("input",{bubbles:true}));toast("Родовий відмінок складено. Перевірте й за потреби виправте.")})}
+  if(!document.getElementById("dvx-css")){
+    const s=document.createElement("style");s.id="dvx-css";
+    s.textContent=`.csout{display:flex;align-items:center;gap:8px;margin-top:6px}.csout span{font-size:13px;color:var(--mute);white-space:nowrap}.csout .in{height:38px;font-size:15px}.lsh{font-weight:700;margin:14px 0 2px}.ls{margin-top:12px}.lsc{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;display:grid;gap:10px}.lsc .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}.lschk[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.s6t{margin-bottom:6px}small.mute{color:var(--mute);font-weight:400}.sheet .ph[title]{cursor:help}`;
+    document.head.appendChild(s)}
+}
+const fillEditor0=fillEditor;
+fillEditor=function(){
+  mountStatic();lsMount();
+  fillEditor0();
+  $("d-ipnp").value=dv.ipnp||"";
+  lsPaintAll();paintS6t();syncWho()};
+mountStatic();lsMount();
+})();
+
 }
 
 /* ================= Новорічне оформлення шапки ================= */
