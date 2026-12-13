@@ -2265,6 +2265,24 @@ $("h-month").value=today().slice(0,7);
 fillProfile();paintAll();refreshLists();route();
 const dd=lsGet("ssob-dov-draft",null);
 if(dd&&dd.id){dv=upgradeDov(dd);dvDirty=true;$("dov-list-v").classList.add("hidden");$("dov-ed-v").classList.remove("hidden");fillEditor()}
+
+/* Власні діалоги замість confirm/prompt (вбудовані браузери скасовують системні вікна) */
+window.uiDlg=function(msg,withInput,def,okText){return new Promise(res=>{
+  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px";
+  const c=document.createElement("div");c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");c.style.cssText="background:#fff;color:#111;border-radius:14px;max-width:420px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.3);font:15px/1.4 system-ui,sans-serif";
+  const p=document.createElement("div");p.style.cssText="white-space:pre-wrap;margin-bottom:12px";p.textContent=msg;c.appendChild(p);
+  let inp=null;if(withInput){inp=document.createElement("input");inp.value=def||"";inp.style.cssText="width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #999;border-radius:8px;margin-bottom:12px";c.appendChild(inp)}
+  const r=document.createElement("div");r.style.cssText="display:flex;gap:10px;justify-content:flex-end";
+  const mk=(t,pri)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.style.cssText="font:inherit;padding:10px 16px;border-radius:10px;border:1px solid #888;background:"+(pri?"#1b5e20":"#f2f2f2")+";color:"+(pri?"#fff":"#111");return b};
+  const no=mk("Скасувати"),ok=mk(okText||"Так",1);if(okText==="OK")no.style.display="none";
+  const done=v=>{o.remove();res(v)};
+  no.onclick=()=>done(withInput?null:false);ok.onclick=()=>done(withInput?inp.value:true);
+  o.onclick=e=>{if(e.target===o)done(withInput?null:false)};
+  c.onkeydown=e=>{if(e.key==="Escape")done(withInput?null:false);if(e.key==="Enter"&&withInput)ok.click()};
+  r.appendChild(no);r.appendChild(ok);c.appendChild(r);o.appendChild(c);document.body.appendChild(o);(inp||ok).focus()})};
+window.uiAsk=m=>uiDlg(m,false,"","Так");
+window.uiPrompt=(m,d)=>uiDlg(m,true,d,"Зберегти");
+window.uiAlert=m=>uiDlg(m,false,"","OK");
 /* ================= Відсутність, табель, залучення ================= */
 const ST_K={
   likarn:["Лікарняний","Л"],likar_sam:["Звернення до лікаря (сам)","ЗЛ"],likar_dyt:["Звернення до лікаря (дитина)","ЗД"],
@@ -2302,8 +2320,8 @@ function chipSet(box,k){$(box).querySelectorAll("button").forEach(b=>b.setAttrib
 function stOpenMe(kind){const f=$("st-f-me");f.classList.remove("hidden");$("stm-kind").value=kind;
   const doc=kind!=="likarn";$("stm-who-q").classList.toggle("hidden",!doc);$("stm-to-w").classList.toggle("hidden",doc);
   $("stm-from-l").textContent=doc?"Дата звернення":"З якого числа";$("stm-from").value=today();$("stm-to").value="";$("stm-note").value="";if(doc)chipSet("stm-who","likar_sam");$("stm-from").focus()}
-$("st-sick").addEventListener("click",()=>{const open=ST.items.find(r=>r.who===stMe()&&r.kind==="likarn"&&!r.to&&r.appr!=="rejected");
-  if(open){const d=prompt("Останній день лікарняного (дд.мм.рррр):",ua(today()));if(!d)return;const m=d.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(!m){toast("Дату введіть як 15.12.2026");return}
+$("st-sick").addEventListener("click",async()=>{const open=ST.items.find(r=>r.who===stMe()&&r.kind==="likarn"&&!r.to&&r.appr!=="rejected");
+  if(open){const d=await uiPrompt("Останній день лікарняного (дд.мм.рррр):",ua(today()));if(!d)return;const m=d.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(!m){toast("Дату введіть як 15.12.2026");return}
     const to=m[3]+"-"+pad(m[2])+"-"+pad(m[1]);if(to<open.from){toast("Дата закриття раніша за початок лікарняного");return}
     stSave({...open,to}).then(()=>toast("Лікарняний закрито по "+ua(to))).catch(stErr);return}
   stOpenMe("likarn")});
@@ -2325,7 +2343,7 @@ function stOpenLead(r,who){const f=$("st-f-lead");f.classList.remove("hidden");$
   $("stl-del").classList.toggle("hidden",!r);f.scrollIntoView({block:"center"})}
 $("stl-new").addEventListener("click",()=>stOpenLead(null));
 $("stl-cancel").addEventListener("click",()=>$("st-f-lead").classList.add("hidden"));
-$("stl-del").addEventListener("click",()=>{const id=$("stl-id").value;if(!id||!confirm("Видалити цю відмітку?"))return;stDel(id).then(()=>{$("st-f-lead").classList.add("hidden");toast("Видалено")}).catch(stErr)});
+$("stl-del").addEventListener("click",async()=>{const id=$("stl-id").value;if(!id||!await uiAsk("Видалити цю відмітку?"))return;stDel(id).then(()=>{$("st-f-lead").classList.add("hidden");toast("Видалено")}).catch(stErr)});
 $("st-f-lead").addEventListener("submit",e=>{e.preventDefault();const from=$("stl-from").value,to=$("stl-to").value;if(!from){toast("Вкажіть дату початку");return}if(to&&to<from){toast("Кінцева дата раніша за початкову");return}
   if(["trening"].includes($("stl-kind").value)&&!$("stl-note").value.trim()){toast("Вкажіть у примітці, який саме тренінг");return}const it={kind:$("stl-kind").value,who:$("stl-who").value,from,to,note:$("stl-note").value.trim()};const id=$("stl-id").value;if(id)it.id=id;
   stSave(it).then(()=>{$("st-f-lead").classList.add("hidden");toast("Збережено")}).catch(stErr)});
@@ -2364,7 +2382,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(!
   if(b.dataset.st==="edit"){if(r&&r.kind==="zal"){location.hash="#zal";zlOpen(r)}else if(r)stOpenLead(r)}
   else if(b.dataset.st==="set")stOpenLead(null,b.dataset.who);
   else if((b.dataset.st==="ok"||b.dataset.st==="no")&&r)api({action:"st_appr",id:r.id,ok:b.dataset.st==="ok"}).then(j=>{Object.assign(r,j.item);lsSet("ssob-st",ST);stPaint();toast(b.dataset.st==="ok"?"Погоджено":"Відхилено")}).catch(stErr);
-  else if(b.dataset.st==="del"&&r&&confirm("Видалити відмітку «"+ST_K[r.kind][0]+"», "+period(r)+"?"))stDel(r.id).then(()=>toast("Видалено")).catch(stErr)});
+  else if(b.dataset.st==="del"&&r)uiAsk("Видалити відмітку «"+ST_K[r.kind][0]+"», "+period(r)+"?").then(y=>y&&stDel(r.id).then(()=>toast("Видалено")).catch(stErr))});
 
 /* ---- відмальовка ---- */
 const stRow=(r,canEdit)=>`<div class="st-item"><div><b>${esc(ST_K[r.kind][0])}</b>${r.kind==="zal"?" — "+esc(r.where||""):""}${apTag(r)}<span>${esc(period(r))}${r.note?" · "+esc(r.note):""}</span></div>${canEdit?`<div class="st-ib">${stLead()?`<button class="btn sm" type="button" data-st="edit" data-id="${esc(r.id)}">Змінити</button>`:""}<button class="btn sm" type="button" data-st="del" data-id="${esc(r.id)}">Видалити</button></div>`:""}</div>`;
@@ -2576,17 +2594,17 @@ async function aiLoad(keep){const box=$("ai-box");if(!box)return;clearTimeout(ai
 async function aiAct(b){const k=b.dataset.ad;
   if(k==="ai-tag"){const t=$("ai-t");if(t.disabled)return;const p=AI_TAGS[b.dataset.k];t.value=t.value?t.value+"\n"+p:p;t.focus();t.setSelectionRange(t.value.length,t.value.length);return}
   if(k==="ai-send"){const text=$("ai-t").value.trim(),m=$("ai-m").checked;if(text.length<10){toast("Опишіть зміну детальніше");return}
-    if(!confirm(m?"Надіслати запит? Технічні роботи буде ввімкнено: інспектори втратять доступ, поки ви не опублікуєте чи відхилите зміну.":"Надіслати запит у Claude? Живий сайт не зміниться, доки ви не натиснете «Опублікувати»."))return;
+    if(!await uiAsk(m?"Надіслати запит? Технічні роботи буде ввімкнено: інспектори втратять доступ, поки ви не опублікуєте чи відхилите зміну.":"Надіслати запит у Claude? Живий сайт не зміниться, доки ви не натиснете «Опублікувати»."))return;
     b.disabled=true;adMsg("Надсилаю…");
     try{await api({action:"adm_ai_send",text,maint:m,msg:$("ai-mm").value,eta:$("ai-me").value});toast("Запит прийнято, Claude працює");adMsg("")}catch(x){adMsg(aiTxt(x));b.disabled=false;return}
     return aiLoad()}
-  if(k==="ai-merge"){if(!confirm("Опублікувати зміну на живому сайті? Інспектори отримають оновлення."))return;b.disabled=true;
+  if(k==="ai-merge"){if(!await uiAsk("Опублікувати зміну на живому сайті? Інспектори отримають оновлення."))return;b.disabled=true;
     try{await api({action:"adm_ai_merge",id:b.dataset.id});toast("Опубліковано. Оновлення з'явиться за 1-2 хвилини");adMsg("")}catch(x){adMsg(aiTxt(x));b.disabled=false;return}
     return aiLoad()}
-  if(k==="ai-reject"){if(!confirm("Відхилити зміну? Підготовлену версію буде видалено."))return;b.disabled=true;
+  if(k==="ai-reject"){if(!await uiAsk("Відхилити зміну? Підготовлену версію буде видалено."))return;b.disabled=true;
     try{await api({action:"adm_ai_reject",id:b.dataset.id});toast("Відхилено");adMsg("")}catch(x){adMsg(aiTxt(x));b.disabled=false;return}
     return aiLoad()}
-  if(k==="ai-revert"){if(!confirm("Підготувати скасування останньої опублікованої зміни? Спершу з'явиться перегляд, публікуєте ви самі."))return;b.disabled=true;
+  if(k==="ai-revert"){if(!await uiAsk("Підготувати скасування останньої опублікованої зміни? Спершу з'явиться перегляд, публікуєте ви самі."))return;b.disabled=true;
     try{await api({action:"adm_ai_revert"});toast("Готую відкат");adMsg("")}catch(x){adMsg(aiTxt(x));b.disabled=false;return}
     return aiLoad()}}
 /* --- Дії --- */
@@ -2600,14 +2618,14 @@ async function adClick(e){const b=e.target.closest("[data-ad]");if(!b)return;con
     if(k==="copy"){try{await navigator.clipboard.writeText(b.dataset.c);toast("Скопійовано")}catch(x){toast("Скопіюйте вручну")}return}
     if(k==="new"){const fio=$("ad-nf").value.trim();if(fio.length<5){toast("Введіть ПІБ повністю");return}
       const j=await api({action:"adm_user_new",fio,school:$("ad-ns").value,phone:$("ad-np").value});await adUsers();adShowCode(fio,j.code,"Створено");return}
-    if(k==="reset"){if(!confirm("Видати «"+f+"» новий код? Старий код перестане діяти одразу."))return;
+    if(k==="reset"){if(!await uiAsk("Видати «"+f+"» новий код? Старий код перестане діяти одразу."))return;
       const j=await api({action:"adm_user_reset",fio:f});await adUsers();adShowCode(f,j.code,"Новий код для");return}
-    if(k==="act"){const on=b.dataset.on==="1";if(!on&&!confirm("Вимкнути доступ для «"+f+"»?"))return;await api({action:"adm_user_active",fio:f,active:on});return adUsers()}
-    if(k==="edit"){const u=AD.users.find(x=>x.fio===f)||{};const s=prompt("Заклад освіти:",u.school||"");if(s===null)return;const p=prompt("Телефон:",u.phone||"");if(p===null)return;
+    if(k==="act"){const on=b.dataset.on==="1";if(!on&&!await uiAsk("Вимкнути доступ для «"+f+"»?"))return;await api({action:"adm_user_active",fio:f,active:on});return adUsers()}
+    if(k==="edit"){const u=AD.users.find(x=>x.fio===f)||{};const s=await uiPrompt("Заклад освіти:",u.school||"");if(s===null)return;const p=await uiPrompt("Телефон:",u.phone||"");if(p===null)return;
       await api({action:"adm_user_set",fio:f,school:s,phone:p});toast("Збережено");return adUsers()}
-    if(k==="role"){const r=prompt("Роль для «"+f+"»: інспектор, адмін чи керівник",(AD.users.find(x=>x.fio===f)||{}).role||"інспектор");if(r===null)return;
+    if(k==="role"){const r=await uiPrompt("Роль для «"+f+"»: інспектор, адмін чи керівник",(AD.users.find(x=>x.fio===f)||{}).role||"інспектор");if(r===null)return;
       await api({action:"adm_user_role",fio:f,role:r.trim().toLowerCase()});toast("Збережено");return adUsers()}
-    if(k==="maint"){const on=$("am-on").checked;if(on&&!confirm("Увімкнути технічні роботи? Інспектори втратять доступ до застосунку."))return;
+    if(k==="maint"){const on=$("am-on").checked;if(on&&!await uiAsk("Увімкнути технічні роботи? Інспектори втратять доступ до застосунку."))return;
       await api({action:"adm_maint_set",on,msg:$("am-msg").value,eta:$("am-eta").value});toast(on?"Режим технічних робіт увімкнено":"Режим вимкнено");return}
     if(k==="ann"){await api({action:"adm_ann_set",text:$("an-t").value,from:$("an-f").value,to:$("an-e").value});toast("Збережено");annLoad();return}
     if(k==="backup"){b.disabled=true;adMsg("Копіюю таблицю, це може тривати до хвилини…");const j=await api({action:"adm_backup"},120000);b.disabled=false;adMsg("Готово: "+j.name);return}
@@ -2668,7 +2686,7 @@ $("lg-form").addEventListener("submit",async e=>{e.preventDefault();const code=$
   try{const j=await api({action:"login",code});auth={code,...j.user};lsSet("ssob-auth",auth);$("login").classList.add("hidden");st.textContent="";$("lg-code").value="";applyAuth();toast("Вітаю, "+(j.user.fio.split(/\s+/)[1]||j.user.fio)+"!");boot()}
   catch(err){st.textContent=err.code==="bad_code"?"Такого коду немає або його вимкнено. Перевірте цифри або зверніться до керівника.":"Немає зв'язку з сервером. Перевірте інтернет і спробуйте ще раз."}
   finally{b.disabled=false}});
-$("me-out").addEventListener("click",()=>{if(outbox.length&&!confirm("Є неподані звіти ("+outbox.length+"). Після виходу вони лишаться на телефоні й надішлються після наступного входу. Вийти?"))return;logout(false)});
+$("me-out").addEventListener("click",async()=>{if(outbox.length&&!await uiAsk("Є неподані звіти ("+outbox.length+"). Після виходу вони лишаться на телефоні й надішлються після наступного входу. Вийти?"))return;logout(false)});
 
 async function loadTeam(){const st=$("tm-sync-st");st.textContent="Завантажую звіти інспекторів…";
   try{const j=await api({action:"team"});team={insp:{},items:{}};
@@ -2997,7 +3015,7 @@ function mtInit(){
       case"mt-word":mtWord("save");break;
       case"mt-share":mtWord("share");break;
       case"mt-new":mtSave();mt=mtBlank();mtList();mtFill();mtPaint();toast("Створено нову справу");break;
-      case"mt-del":if(confirm("Видалити цю справу з пристрою?")){delete mats[mt.id];lsSet("ssob-mats",mats);const ids=Object.keys(mats);ids.length?mtOpen(ids[0]):(mt=mtBlank(),mtFill(),mtPaint());mtList()}break;
+      case"mt-del":uiAsk("Видалити цю справу з пристрою?").then(y=>{if(!y)return;delete mats[mt.id];lsSet("ssob-mats",mats);const ids=Object.keys(mats);ids.length?mtOpen(ids[0]):(mt=mtBlank(),mtFill(),mtPaint());mtList()});break;
       case"mt-prof-edit":mtDlgOpen();break}});
   mtDlgInit();
   const ids=Object.keys(mats).sort((a,b)=>String(mats[b].updated||"").localeCompare(String(mats[a].updated||"")));
