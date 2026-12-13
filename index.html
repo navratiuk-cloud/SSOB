@@ -1130,10 +1130,11 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 .rf-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
 .rf-card>summary{cursor:pointer;padding:12px 14px;list-style:none;font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .rf-card>summary::-webkit-details-marker{display:none}
+.rf-card>summary>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .rf-card>summary small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
 .rf-card .rf-in{padding:0 14px 14px;font-size:15px}
 .rf-card .rf-in p{margin:6px 0}
-.rf-st{flex:none;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--blue2);color:var(--blueink)}
+.rf-st{flex:none;white-space:nowrap;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--blue2);color:var(--blueink)}
 .rf-st.bad{background:var(--redbg);color:var(--red)}
 .rf-art{border-top:1px solid var(--line);padding:8px 0}
 .rf-art summary{cursor:pointer;font-size:14px;font-weight:600}
@@ -2430,6 +2431,7 @@ function bdPaint(){const b=$("st-bd");if(!b)return;const bd=(ST&&ST.bd)||[];cons
 setTimeout(bdPaint,0);const _stL=stLoad;stLoad=async function(){await _stL();bdPaint()};
 
 window.addEventListener("hashchange",()=>{if(/^#(absent|zal)$/.test(location.hash))stPaint();if(location.hash==="#ref")rfShow();if(location.hash==="#admin")adShow()});
+function rfRed(r){r=String(r||'');if(!r||r==='—')return'актуально';if(/GMT|^\d{4}-\d\d-\d\d/.test(r)){const d=new Date(r);if(!isNaN(d)){const z=n=>('0'+n).slice(-2);return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear()}}return r}
 /* ================= Довідка ================= */
 let RF=lsGet("ssob-ref",null),rfTab="law",rfBusy=false;
 const rfEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2452,7 +2454,7 @@ function rfLaw(q){
     return h||'<p class="note">Нічого не знайдено в збережених статтях.</p>'}
   rfGroups(d.docs,"g").forEach(([g,list])=>{h+='<div class="rf-g">'+rfEsc(g)+"</div>";
     list.forEach(doc=>{const arts=d.texts[doc.id]||[];
-      h+='<details class="rf-card"><summary><span>'+rfEsc(doc.n)+"<small>"+rfEsc(doc.a)+"</small></span>"+(doc.ok?'<span class="rf-st">'+rfEsc(doc.red&&doc.red!=="—"?doc.red:"актуально")+"</span>":'<span class="rf-st bad">оновлюється</span>')+'</summary><div class="rf-in">';
+      h+='<details class="rf-card"><summary><span>'+rfEsc(doc.n)+"<small>"+rfEsc(doc.a)+"</small></span>"+(doc.ok?'<span class="rf-st">'+rfEsc(rfRed(doc.red))+"</span>":"")+'</summary><div class="rf-in">';
       if(doc.id)h+='<p><a href="https://zakon.rada.gov.ua/laws/show/'+encodeURIComponent(doc.id)+'" target="_blank" rel="noopener">Повний текст на zakon.rada.gov.ua ↗</a></p>';
       if(!arts.length)h+='<p class="note">Текст ще не завантажено. Він підтягнеться вночі.</p>';
       arts.forEach(a=>{h+='<details class="rf-art"><summary>'+rfEsc(a.k+(a.t?". "+a.t:""))+"</summary><div>"+rfEsc(a.x)+"</div></details>"});
