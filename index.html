@@ -1039,6 +1039,18 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 <style>
 .toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;transition:.25s;pointer-events:none;z-index:9;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.sub-ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s}
+.sub-ov.on{opacity:1;pointer-events:auto}
+.sub-box{background:var(--bg);color:var(--ink);border-radius:16px;padding:28px 24px;min-width:240px;max-width:calc(100% - 48px);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35);transform:scale(.9);transition:transform .3s}
+.sub-ov.on .sub-box{transform:scale(1)}
+.sub-ic{width:64px;height:64px;margin:0 auto 14px;position:relative}
+.sub-spin{width:100%;height:100%;box-sizing:border-box;border:6px solid rgba(128,128,128,.3);border-top-color:#1b6fd6;border-radius:50%;animation:subspin .9s linear infinite}
+.sub-ok,.sub-er{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:38px;font-weight:700;animation:subpop .4s cubic-bezier(.2,1.4,.4,1)}
+.sub-ok{background:#1e8e3e}.sub-er{background:#c62828}
+.sub-tx{font-size:18px;font-weight:600}
+.sub-btn{margin-top:16px;min-height:48px;padding:0 24px;font-size:16px}
+@keyframes subspin{to{transform:rotate(360deg)}}
+@keyframes subpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 .mt-top{padding-bottom:0}
 .mt-toprow{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:18px;align-items:start}
 .mt-prof .acts{flex-wrap:nowrap}
@@ -1664,7 +1676,21 @@ function celebrateSubmit(opts) {
   FX.raf = requestAnimationFrame(frame);
 }
 
+let _subBusy=false,_subTm=0;
+function subOv(k,msg){
+  let o=$("sub-ov");
+  if(!o){o=document.createElement("div");o.id="sub-ov";o.className="sub-ov";o.setAttribute("role","alertdialog");o.setAttribute("aria-live","assertive");o.innerHTML='<div class="sub-box"><div class="sub-ic"></div><div class="sub-tx"></div><button class="btn pri sub-btn" type="button" hidden>Зрозуміло</button></div>';document.body.appendChild(o);o.querySelector("button").addEventListener("click",()=>subOv("hide"))}
+  clearTimeout(_subTm);
+  const ic=o.querySelector(".sub-ic"),tx=o.querySelector(".sub-tx"),bt=o.querySelector("button");
+  if(k==="hide"){o.classList.remove("on");return}
+  bt.hidden=k!=="err";
+  if(k==="load"){ic.innerHTML='<div class="sub-spin"></div>';tx.textContent="Звіт надсилається…"}
+  else if(k==="ok"){ic.innerHTML='<div class="sub-ok">✓</div>';tx.textContent="Звіт успішно подано!"}
+  else{ic.innerHTML='<div class="sub-er">!</div>';tx.textContent=msg||"Не вдалося надіслати звіт"}
+  o.classList.add("on");if(k==="err")bt.focus();
+}
 async function save(){
+  if(_subBusy)return;
   if(cur.school<0){toast("Оберіть заклад освіти у синій смузі вгорі");$("f-school").focus();return}
   if($("p-art").value.trim()||$("p-fab").value.trim()){toast("Протокол у формі не додано. Натисніть «Додати протокол» або очистіть поля.");return}
   if(+cur.v.e13>0){const c=(cur.cm||{}).e13||{};if(!String(c.cls||"").trim()||!String(c.topic||"").trim()){toast("Опишіть «Інші заходи»: з ким і що саме провели");paintRow("e13");$("r-e13").scrollIntoView({block:"center"});return}}
@@ -1672,14 +1698,14 @@ async function save(){
   const nd=Object.values(dovs).filter(d=>d.school===cur.school&&d.eodate===cur.date).length;
   if(!nd&&!cur.noEv){toast("Складіть довідку або позначте «За день подій не зафіксовано»");$("no-ev").scrollIntoView({block:"center"});return}
   const id=keyOf(cur.date,cur.school),body=clone({...cur,kind:"report",insp:{fio:profile.fio||"",pos:profile.pos||"",rank2:profile.rank2||""},updated:new Date().toISOString()});
-  const btns=[$("b-save"),$("m-save")];btns.forEach(b=>b.disabled=true);$("b-save").textContent="Надсилаю…";
+  const btns=[$("b-save"),$("m-save")];btns.forEach(b=>b.disabled=true);$("b-save").textContent="Надсилаю…";_subBusy=true;subOv("load");
   body.sentAt=new Date().toISOString();
   const _wasSent=!!(reports[id]&&reports[id].sentAt),_noChg=_wasSent&&!dirty;celebratePrime();
   try{const where=await put(id,body,true);if(where!=="cloud")body.sentAt="";reports[id]=body;persistLocal();dirty=false;paintTotals();refreshLists();
-    if(where==="cloud"){toast("✅ Звіт за "+ua(cur.date)+" подано керівнику");if(!_noChg)celebrateSubmit({repeat:_wasSent});if(lsGet("ssob-autosync",false))scheduleAuto&&scheduleAuto()}
-    else{toast("⚠️ Звіт НЕ подано: збережено лише на цьому пристрої");showLogin()}}
-  catch(e){const c=String(e&&(e.code||e.name)||"");if(c==="quota_exceeded")toast("Сховище переповнене: видаліть старі звіти");else if(/perm|denied|forbid|unauth|rule/i.test(c+" "+(e&&e.message||""))){toast("⚠️ Звіт НЕ подано: немає дозволу на надсилання");alert("Звіт НЕ надійшов керівнику: програма не має дозволу надсилати звіти з вашого акаунта.\n\nПовідомте керівника. Звіт збережено на цьому пристрої — після виправлення натисніть «ПОДАТИ ЗВІТ» ще раз.")}else if(c!=="bad_code")toast("📶 Немає зв'язку. Звіт збережено на телефоні — він надішлеться сам, щойно з'явиться інтернет.");try{body.sentAt="";reports[id]=body;persistLocal();paintTotals()}catch(_){}}
-  finally{btns.forEach(b=>b.disabled=false);$("b-save").textContent="ПОДАТИ ЗВІТ"}
+    if(where==="cloud"){subOv("ok");_subTm=setTimeout(()=>subOv("hide"),1500);toast("✅ Звіт за "+ua(cur.date)+" подано керівнику");if(!_noChg)celebrateSubmit({repeat:_wasSent});if(lsGet("ssob-autosync",false))scheduleAuto&&scheduleAuto()}
+    else{subOv("err","Звіт НЕ подано: збережено лише на цьому пристрої");toast("⚠️ Звіт НЕ подано: збережено лише на цьому пристрої");showLogin()}}
+  catch(e){const c=String(e&&(e.code||e.name)||"");subOv("err","Не вдалося надіслати звіт. Звіт збережено на пристрої.");if(c==="quota_exceeded")toast("Сховище переповнене: видаліть старі звіти");else if(/perm|denied|forbid|unauth|rule/i.test(c+" "+(e&&e.message||""))){toast("⚠️ Звіт НЕ подано: немає дозволу на надсилання");alert("Звіт НЕ надійшов керівнику: програма не має дозволу надсилати звіти з вашого акаунта.\n\nПовідомте керівника. Звіт збережено на цьому пристрої — після виправлення натисніть «ПОДАТИ ЗВІТ» ще раз.")}else if(c!=="bad_code")toast("📶 Немає зв'язку. Звіт збережено на телефоні — він надішлеться сам, щойно з'явиться інтернет.");try{body.sentAt="";reports[id]=body;persistLocal();paintTotals()}catch(_){}}
+  finally{_subBusy=false;btns.forEach(b=>b.disabled=false);$("b-save").textContent="ПОДАТИ ЗВІТ"}
 }
 $("b-save").addEventListener("click",save);$("m-save").addEventListener("click",save);
 $("b-clear").addEventListener("click",e=>arm(e.target,"Очистити бланк",()=>{cur.v=blank();cur.cm={};cur.protocols=[];resetPForm();paintAll();touch();e.target.textContent="Очистити бланк";delete e.target.dataset.arm;e.target.classList.remove("red")}));
