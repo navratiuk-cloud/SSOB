@@ -1026,6 +1026,7 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
     <button type="button" role="tab" data-t="today" aria-selected="true">Сьогодні</button>
     <button type="button" role="tab" data-t="users" aria-selected="false">Інспектори</button>
     <button type="button" role="tab" data-t="hist" aria-selected="false">Історія</button>
+    <button type="button" role="tab" data-t="dash" aria-selected="false">Панель</button>
     <button type="button" role="tab" data-t="stat" aria-selected="false">Статистика</button>
     <button type="button" role="tab" data-t="svc" aria-selected="false">Сервіс</button>
   </div>
@@ -1178,6 +1179,14 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 .ad-flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.ad-flt .in{flex:1 1 130px;min-height:44px;font-size:16px}
 .ad-code{background:#e8f5e9;border:2px solid #2e7d32;border-radius:12px;padding:14px;margin-bottom:12px;font-size:15px}
 .ad-code b{font-size:30px;letter-spacing:4px;display:block;margin:6px 0}
+.dd-pre{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.dd-pre button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:15px;font-weight:600}.dd-pre button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.dd-nav{display:flex;gap:6px;overflow-x:auto;margin:10px 0}.dd-nav button{flex:none;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:15px;font-weight:600}.dd-nav button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
+.dd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:12px}
+.dd-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px}.dd-card h3{margin:0 0 8px;font-size:15px}
+.dd-days{display:flex;align-items:flex-end;gap:3px;height:110px;overflow-x:auto}.dd-days i{flex:1 0 8px;max-width:30px;background:var(--blue);border-radius:3px 3px 0 0;min-height:3px}
+.dd-hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr 34px;gap:8px;align-items:center;font-size:14px;margin:5px 0}.dd-hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dd-hb i{display:block;height:12px;border-radius:6px;background:var(--blue);min-width:2px}
+.dd-donut{width:120px;height:120px;border-radius:50%;flex:none}.dd-lg{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:14px}.dd-lg li{list-style:none;margin:3px 0}.dd-lg ul{padding:0;margin:0}.dd-lg em{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.dd-rec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--paper)}.dd-rec small{color:var(--mute);display:block}.dd-rec p{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
 .ad-bar{height:10px;background:var(--blue);border-radius:5px;min-width:2px}
 .ad-tbl{width:100%;border-collapse:collapse;font-size:14px}.ad-tbl td,.ad-tbl th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 #maint{position:fixed;inset:0;z-index:9999;background:var(--paper,#fff);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
@@ -2538,7 +2547,7 @@ function adInit(){if(adInit.done)return;adInit.done=1;
   $("ad-tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)adTab(b.dataset.t)});
   $("ad-body").addEventListener("click",adClick)}
 function adTab(t){AD.tab=t;document.querySelectorAll("#ad-tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));adMsg("");
-  ({today:adToday,users:adUsers,hist:adHist,stat:adStat,svc:adSvc})[t]()}
+  ({today:adToday,users:adUsers,hist:adHist,dash:adDash,stat:adStat,svc:adSvc})[t]()}
 const adDay=d=>d.toISOString().slice(0,10);
 /* --- Сьогодні --- */
 async function adToday(date){const body=$("ad-body");body.innerHTML="Завантажую…";
@@ -2577,6 +2586,59 @@ async function adStatGo(){const o=$("as-out");o.textContent="Рахую…";
     <h3 style="font-size:15px">Заняття по днях</h3><div style="display:flex;align-items:flex-end;gap:3px;height:70px;margin-bottom:14px">${j.days.map(d=>`<div title="${esc(d.d)}: ${d.n}" style="flex:1;background:var(--blue);border-radius:3px 3px 0 0;height:${Math.max(4,d.n/dm*100)}%"></div>`).join("")||"—"}</div>
     <h3 style="font-size:15px">По закладах</h3>`+j.schools.map(s=>`<div class="ad-row"><div style="flex:1 1 220px"><b>${esc(s.school)}</b><small>звітів ${s.reports} · охоплено ${s.students}</small><div class="ad-bar" style="width:${s.lessons/mx*100}%"></div></div><b>${s.lessons}</b></div>`).join("")}
   catch(e){o.textContent="";adErr(e)}}
+/* --- Панель: фільтри, блоки, звіти (дані з дії adm_history) --- */
+let DD={items:[],pre:"month",blk:"all",q:"",sel:""};
+const ddD=r=>String(r.date||r.updated||"").slice(0,10);
+const ddCat=r=>r.cat||r.topic||r.theme||(r.kind==="dov"?"Довідка":"Звіт");
+const ddTxt=r=>String(r.text||r.content||r.summary||r.body||r.note||"");
+const ddCnt=(l,f)=>{const m={};l.forEach(r=>{const k=f(r)||"—";m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const DDC=["#1b6fd6","#1e8e3e","#d98a00","#8e3fc4","#c62828","#00838f","#6d4c41","#5c6bc0"];
+function ddRange(p){const t=new Date(),e=adDay(t);let f=e;if(p==="week")f=adDay(new Date(t-6*864e5));else if(p==="month")f=adDay(new Date(t.getFullYear(),t.getMonth(),1));return[f,e]}
+async function adDash(){
+  if(!AD.users.length)try{AD.users=(await api({action:"adm_users"})).users}catch(e){}
+  const [f,t]=ddRange(DD.pre==="custom"?"month":DD.pre);
+  $("ad-body").innerHTML=`<div class="dd-pre" id="dd-pre">${[["today","Сьогодні"],["week","Тиждень"],["month","Місяць"],["custom","Свій період"]].map(([k,l])=>`<button type="button" data-dd="pre" data-v="${k}" aria-pressed="${DD.pre===k}">${l}</button>`).join("")}</div>
+  <div class="ad-flt"><input class="in" type="date" id="dd-f" value="${f}" aria-label="Початок періоду"><input class="in" type="date" id="dd-t" value="${t}" aria-label="Кінець періоду"><select class="in" id="dd-u" aria-label="Інспектор"><option value="">Усі інспектори</option>${AD.users.map(u=>`<option>${esc(u.fio)}</option>`).join("")}</select><select class="in" id="dd-c" aria-label="Категорія"><option value="">Усі категорії</option></select><input class="in" type="search" id="dd-q" placeholder="Пошук" aria-label="Пошук"><button class="btn" data-dd="go" type="button">Показати</button></div>
+  <div class="dd-nav" id="dd-nav">${[["all","Звіти та довідки"],["dov","Довідки"],["an","Загальна аналітика"],["one","Інспектор"]].map(([k,l])=>`<button type="button" data-dd="blk" data-v="${k}" aria-pressed="${DD.blk===k}">${l}</button>`).join("")}</div>
+  <div class="ad-flt"><button class="btn" data-dd="rep" type="button">Сформувати звіт (PDF)</button><button class="btn" data-dd="xls" type="button">Excel</button></div><div id="dd-out"></div>`;
+  $("ad-body").onclick=e=>{const b=e.target.closest("[data-dd]");if(b)ddAct(b)};
+  ["dd-f","dd-t"].forEach(i=>$(i).addEventListener("change",()=>{DD.pre="custom";document.querySelectorAll("#dd-pre button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="custom"))}));
+  $("dd-q").addEventListener("input",()=>{DD.q=$("dd-q").value;ddPaint()});
+  $("dd-u").addEventListener("change",ddPaint);$("dd-c").addEventListener("change",ddPaint);
+  ddLoad()}
+function ddAct(b){const k=b.dataset.dd;
+  if(k==="pre"){DD.pre=b.dataset.v;if(DD.pre!=="custom"){const[f,t]=ddRange(DD.pre);$("dd-f").value=f;$("dd-t").value=t}document.querySelectorAll("#dd-pre button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===DD.pre));if(DD.pre!=="custom")ddLoad()}
+  else if(k==="go")ddLoad();
+  else if(k==="blk"){DD.blk=b.dataset.v;document.querySelectorAll("#dd-nav button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===DD.blk));ddPaint()}
+  else if(k==="rep")ddReport();else if(k==="xls")ddXls()}
+async function ddLoad(){const o=$("dd-out");o.textContent="Завантажую…";
+  try{const j=await api({action:"adm_history",from:$("dd-f").value,to:$("dd-t").value,fio:"",kind:""});DD.items=j.items||[];
+    const c=$("dd-c"),cur=c.value;c.innerHTML='<option value="">Усі категорії</option>'+ddCnt(DD.items,ddCat).map(x=>`<option>${esc(x[0])}</option>`).join("");c.value=cur;ddPaint()}
+  catch(e){o.textContent="";adErr(e)}}
+function ddFilt(dov){const u=$("dd-u").value,c=$("dd-c").value,q=($("dd-q").value||"").toLowerCase();
+  return DD.items.filter(r=>(!u||r.fio===u)&&(!c||ddCat(r)===c)&&(!dov||r.kind==="dov")&&(!q||(r.fio+" "+ddCat(r)+" "+ddTxt(r)+" "+ddD(r)).toLowerCase().includes(q))).sort((a,b)=>ddD(b).localeCompare(ddD(a)))}
+const ddBars=(arr,mx)=>arr.map(([k,n])=>`<div class="dd-hb"><span title="${esc(k)}">${esc(k)}</span><i style="width:${Math.max(2,n/mx*100)}%"></i><b>${n}</b></div>`).join("")||'<p class="note">Немає даних.</p>';
+const ddDays=l=>{const d=ddCnt(l,ddD).sort((a,b)=>a[0].localeCompare(b[0])),m=Math.max(1,...d.map(x=>x[1]));return`<div class="dd-days" role="img" aria-label="Динаміка по днях">${d.map(([k,n])=>`<i title="${esc(k)}: ${n}" style="height:${n/m*100}%"></i>`).join("")}</div>`};
+const ddDonut=l=>{const c=ddCnt(l,ddCat),T=l.length||1;let a=0;const g=c.map(([k,n],i)=>{const s=a;a+=n/T*100;return DDC[i%8]+" "+s+"% "+a+"%"}).join(",");return`<div class="dd-lg"><div class="dd-donut" role="img" aria-label="Розподіл за напрямками" style="background:conic-gradient(${g||"var(--line) 0 100%"})"></div><ul>${c.map(([k,n],i)=>`<li><em style="background:${DDC[i%8]}"></em>${esc(k)}: <b>${n}</b></li>`).join("")}</ul></div>`};
+const ddRecs=l=>l.length?l.map(r=>`<div class="dd-rec"><b>${esc(ddD(r))}</b> · ${esc(r.fio)} · ${esc(ddCat(r))}${r.prot?" · протоколів: "+esc(r.prot):""}<small>подано ${esc(String(r.updated||"").slice(0,16).replace("T"," "))}</small>${ddTxt(r)?`<p>${esc(ddTxt(r))}</p>`:""}</div>`).join(""):'<p class="note">Нічого не знайдено.</p>';
+const ddProt=l=>l.reduce((s,r)=>s+(+r.prot||0),0);
+function ddPaint(){const o=$("dd-out");if(!o)return;const b=DD.blk,all=ddFilt(),dv=all.filter(r=>r.kind==="dov"),card=(n,s)=>`<div><b>${n}</b><span>${s}</span></div>`;let h="";
+  if(b==="all"){h=`<div class="ad-sum">${card(all.length,"записів")}${card(dv.length,"довідок")}${card(ddProt(all),"протоколів")}</div><div class="dd-card"><h3>Кількість по інспекторах</h3>${ddBars(ddCnt(all,r=>r.fio),all.length?ddCnt(all,r=>r.fio)[0][1]:1)}</div><h3>Записи</h3>${ddRecs(all)}`}
+  else if(b==="dov"){h=`<div class="ad-sum">${card(dv.length,"довідок")}${card(new Set(dv.map(r=>r.fio)).size,"інспекторів")}</div><div class="dd-grid"><div class="dd-card"><h3>По інспекторах</h3>${ddBars(ddCnt(dv,r=>r.fio),dv.length?ddCnt(dv,r=>r.fio)[0][1]:1)}</div><div class="dd-card"><h3>Динаміка підготовки</h3>${ddDays(dv)}</div></div><h3>Довідки</h3>${ddRecs(dv)}`}
+  else if(b==="an"){const w=ddCnt(all,r=>r.fio);h=`<div class="ad-sum">${card(all.length,"виконано заходів")}${card(w.length,"інспекторів")}${card(ddProt(all),"протоколів")}${card(w.length?Math.round(all.length/w.length*10)/10:0,"в середньому на особу")}</div><div class="dd-grid"><div class="dd-card"><h3>Порівняння інспекторів</h3>${ddBars(w,w.length?w[0][1]:1)}</div><div class="dd-card"><h3>Розподіл за напрямками</h3>${ddDonut(all)}</div></div><div class="dd-card"><h3>Динаміка за період</h3>${ddDays(all)}</div>`}
+  else{const u=$("dd-u").value;h=u?`<div class="ad-sum">${card(all.length,"записів")}${card(dv.length,"довідок")}${card(ddProt(all),"протоколів")}</div><div class="dd-card"><h3>${esc(u)}: динаміка</h3>${ddDays(all)}</div><h3>Усі записи</h3>${ddRecs(all)}`:'<p class="note">Оберіть інспектора у фільтрі вище.</p>'}
+  o.innerHTML=h}
+const ddHead=()=>`Період: ${$("dd-f").value} — ${$("dd-t").value}. Інспектор: ${$("dd-u").value||"усі"}. Категорія: ${$("dd-c").value||"усі"}.`;
+function ddTables(){const all=ddFilt(),w=ddCnt(all,r=>r.fio),dv=ddCnt(all.filter(r=>r.kind==="dov"),r=>r.fio),dm=Object.fromEntries(dv);
+  return{all,sum:[["Показник","Значення"],["Усього записів",all.length],["Довідок",all.filter(r=>r.kind==="dov").length],["Протоколів",ddProt(all)]],
+  per:[["Інспектор","Записів","Довідок"]].concat(w.map(([k,n])=>[k,n,dm[k]||0])),
+  cat:[["Напрямок","Кількість"]].concat(ddCnt(all,ddCat)),
+  rec:[["Дата","Інспектор","Категорія","Протоколів","Зміст"]].concat(all.map(r=>[ddD(r),r.fio,ddCat(r),r.prot||"",ddTxt(r)]))}}
+const ddTbl=(t,h)=>(h?`<h2>${h}</h2>`:"")+`<table border="1" cellspacing="0" cellpadding="4">${t.map((r,i)=>"<tr>"+r.map(c=>`<${i?"td":"th"}>${esc(c)}</${i?"td":"th"}>`).join("")+"</tr>").join("")}</table>`;
+const ddDoc=()=>{const T=ddTables();return`<h1>Звіт за період</h1><p>${esc(ddHead())}</p>${ddTbl(T.sum,"Загальна статистика")}${ddTbl(T.per,"Індивідуальна статистика")}${ddTbl(T.cat,"За напрямками")}${ddTbl(T.rec,"Перелік записів")}`};
+function ddReport(){const w=window.open("","_blank");if(!w){toast("Дозвольте спливаючі вікна");return}
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Звіт ССОБ</title><style>body{font:14px system-ui,sans-serif;margin:20px;color:#111}table{border-collapse:collapse;width:100%;margin-bottom:14px}td,th{border:1px solid #888;padding:4px 6px;text-align:left;vertical-align:top;word-break:break-word}th{background:#eee}h2{font-size:16px;margin:16px 0 6px}</style>${ddDoc()}`);w.document.close();w.focus();setTimeout(()=>w.print(),300)}
+function ddXls(){const a=document.createElement("a"),u=URL.createObjectURL(new Blob(["﻿<html><head><meta charset=\"utf-8\"></head><body>"+ddDoc()+"</body></html>"],{type:"application/vnd.ms-excel;charset=utf-8"}));a.href=u;a.download="zvit-ssob.xls";a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 /* --- Сервіс --- */
 async function adSvc(){const b=$("ad-body");b.textContent="Завантажую…";
   try{const j=await api({action:"adm_cfg_get"}),m=j.maint,a=j.ann;
