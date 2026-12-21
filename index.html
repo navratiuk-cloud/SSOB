@@ -914,6 +914,13 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
         <button class="btn" id="st-sick" type="button">Відкрити лікарняний</button>
         <button class="btn" id="st-doc" type="button">Звернення до лікаря</button>
       </div>
+      <div class="st-acts">
+        <button class="btn" type="button" data-self="vidp">Інспектор у відпустці</button>
+        <button class="btn" type="button" data-self="rup">Робота в РУП</button>
+        <button class="btn" type="button" data-self="syup_help">Допомога СЮП</button>
+        <button class="btn" type="button" data-self="syup_joint">Спільна робота з СЮП</button>
+      </div>
+      <p class="hint" id="st-self-h" style="margin:2px 0 10px">Відпустка та робота в РУП / з СЮП погодження не потребують: керівник отримає повідомлення.</p>
       <form class="st-form hidden" id="st-f-me">
         <input type="hidden" id="stm-kind">
         <div class="q" id="stm-who-q"><span class="lbl">Кому звернення до лікаря</span>
@@ -935,7 +942,7 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
       <form class="st-form" id="st-f-sch">
         <div id="sts-school-w"><label class="lbl" for="sts-school">Заклад</label><select class="in" id="sts-school"></select></div>
         <div class="q"><span class="lbl">Що відбувається</span>
-          <div class="chips" id="sts-kind"><button type="button" data-k="dist" aria-pressed="true">Дистанційне навчання</button><button type="button" data-k="kanik" aria-pressed="false">Канікули</button></div></div>
+          <div class="chips" id="sts-kind"><button type="button" data-k="dist" aria-pressed="true">Дистанційне навчання</button><button type="button" data-k="kanik" aria-pressed="false">ЗЗСО на канікулах</button></div></div>
         <div class="f2">
           <div><label class="lbl" for="sts-from">З якого числа</label><input class="in" id="sts-from" type="date" required></div>
           <div><label class="lbl" for="sts-to">По яке число</label><input class="in" id="sts-to" type="date"></div>
@@ -2317,8 +2324,11 @@ const ST_K={
   vlk:["ВЛК / профогляд","ВЛК"],zbroya:["Підсумкова перевірка / закріплення зброї","Зб"],stazh:["Стажування","Ст"],
   ppp:["ППП (першопочаткова підготовка)","П"],spec:["Спеціалізація","Сп"],naryad:["Після добового чергування (вихідний)","Н"],dobove:["Добове чергування","ДЧ"],vyh:["Вихідний","Вх"],
   zbory:["Навчальні збори","НЗ"],trening:["Тренінг (вкажіть який саме)","Т"],inshi:["Інші причини (робота в РУП тощо)","І"],
-  zal:["Залучення","Зл"],dist:["Дистанційне навчання","ДН"],kanik:["Канікули","К"]};
-const ST_PERSON=["likarn","likar_sam","likar_dyt","vidp","dekret","raport","vlk","zbroya","stazh","ppp","spec","naryad","dobove","vyh","zbory","trening","inshi"];
+  rup:["Робота в РУП","РУП"],syup_help:["Допомога СЮП","ДСЮП"],syup_joint:["Спільна робота з СЮП","ССЮП"],
+  zal:["Залучення","Зл"],dist:["Дистанційне навчання","ДН"],kanik:["ЗЗСО на канікулах","К"]};
+const ST_PERSON=["likarn","likar_sam","likar_dyt","vidp","dekret","raport","vlk","zbroya","stazh","ppp","spec","naryad","dobove","vyh","zbory","trening","inshi","rup","syup_help","syup_joint"];
+const ST_WORK=["rup","syup_help","syup_joint"];
+const ST_SELFK={vidp:"Напр.: основна щорічна відпустка",rup:"Напр.: чергова частина, опрацювання матеріалів",syup_help:"Напр.: яка саме допомога, у якому закладі",syup_joint:"Напр.: захід, заклад, тема"};
 let ST=lsGet("ssob-st",{items:[],staff:[]});
 const stLead=()=>!!(auth&&(auth.role==="керівник"||auth.role==="адмін"));
 const stMe=()=>auth&&auth.fio||"";
@@ -2345,8 +2355,9 @@ function chipSet(box,k){$(box).querySelectorAll("button").forEach(b=>b.setAttrib
 
 /* ---- мій стан ---- */
 function stOpenMe(kind){const f=$("st-f-me");f.classList.remove("hidden");$("stm-kind").value=kind;
-  const doc=kind!=="likarn";$("stm-who-q").classList.toggle("hidden",!doc);$("stm-to-w").classList.toggle("hidden",doc);
-  $("stm-from-l").textContent=doc?"Дата звернення":"З якого числа";$("stm-from").value=today();$("stm-to").value="";$("stm-note").value="";if(doc)chipSet("stm-who","likar_sam");$("stm-from").focus()}
+  const doc=kind==="likar_sam"||kind==="likar_dyt";$("stm-who-q").classList.toggle("hidden",!doc);$("stm-to-w").classList.toggle("hidden",doc);
+  $("stm-from-l").textContent=doc?"Дата звернення":"З якого числа";$("stm-from").value=today();$("stm-to").value="";$("stm-note").value="";$("stm-note").placeholder=ST_SELFK[kind]||"Напр.: № листка непрацездатності";if(doc)chipSet("stm-who","likar_sam");$("stm-from").focus()}
+document.querySelectorAll("[data-self]").forEach(b=>b.addEventListener("click",()=>stOpenMe(b.dataset.self)));
 $("st-sick").addEventListener("click",async()=>{const open=ST.items.find(r=>r.who===stMe()&&r.kind==="likarn"&&!r.to&&r.appr!=="rejected");
   if(open){const d=await uiPrompt("Останній день лікарняного (дд.мм.рррр):",ua(today()));if(!d)return;const m=d.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(!m){toast("Дату введіть як 15.12.2026");return}
     const to=m[3]+"-"+pad(m[2])+"-"+pad(m[1]);if(to<open.from){toast("Дата закриття раніша за початок лікарняного");return}
@@ -2354,9 +2365,9 @@ $("st-sick").addEventListener("click",async()=>{const open=ST.items.find(r=>r.wh
   stOpenMe("likarn")});
 $("st-doc").addEventListener("click",()=>stOpenMe("likar_sam"));
 $("stm-cancel").addEventListener("click",()=>$("st-f-me").classList.add("hidden"));
-$("st-f-me").addEventListener("submit",e=>{e.preventDefault();let kind=$("stm-kind").value;if(kind!=="likarn")kind=chipVal("stm-who");
-  const from=$("stm-from").value,to=kind==="likarn"?$("stm-to").value:from;if(!from){toast("Вкажіть дату");return}if(to&&to<from){toast("Кінцева дата раніша за початкову");return}
-  stSave({kind,who:stMe(),from,to,note:$("stm-note").value.trim()}).then(it=>{$("st-f-me").classList.add("hidden");toast(it.appr==="pending"?"Запит надіслано керівнику на погодження. Статус зміниться, щойно його погодять.":kind==="likarn"?"Лікарняний відкрито з "+ua(from)+".":"Звернення до лікаря збережено")}).catch(stErr)});
+$("st-f-me").addEventListener("submit",e=>{e.preventDefault();let kind=$("stm-kind").value;const isDoc=kind==="likar_sam"||kind==="likar_dyt";if(isDoc)kind=chipVal("stm-who");
+  const from=$("stm-from").value,to=isDoc?from:$("stm-to").value;if(!from){toast("Вкажіть дату");return}if(to&&to<from){toast("Кінцева дата раніша за початкову");return}
+  stSave({kind,who:stMe(),from,to,note:$("stm-note").value.trim()}).then(it=>{$("st-f-me").classList.add("hidden");toast(it.appr==="pending"?"Запит надіслано керівнику на погодження. Статус зміниться, щойно його погодять.":kind==="likarn"?"Лікарняний відкрито з "+ua(from)+".":isDoc?"Звернення до лікаря збережено":ST_K[kind][0]+" збережено. Керівника повідомлено.")}).catch(stErr)});
 
 /* ---- заклади ---- */
 $("st-f-sch").addEventListener("submit",e=>{e.preventDefault();const from=$("sts-from").value,to=$("sts-to").value;if(!from){toast("Вкажіть дату початку");return}if(to&&to<from){toast("Кінцева дата раніша за початкову");return}
@@ -2441,7 +2452,7 @@ function stPaint(){if(!$("v-absent"))return;const me=stMe(),lead=stLead(),day=to
   if(!$("tb-month").value)$("tb-month").value=day.slice(0,7);stTabel();stBanner()}
 // Банер у звіті: на лікарняному звіт не потрібен
 function stBanner(){const b=$("st-banner");if(!b)return;const r=stOf(stMe(),cur&&cur.date||today());
-  b.classList.toggle("hidden",!(r&&r.kind!=="zal"));if(r&&r.kind!=="zal")b.innerHTML=`<b>${esc(ST_K[r.kind][0])}</b>, ${esc(period(r))}. Звіт за цей день подавати не потрібно.`}
+  const nb=r&&r.kind!=="zal"&&!ST_WORK.includes(r.kind);b.classList.toggle("hidden",!nb);if(nb)b.innerHTML=`<b>${esc(ST_K[r.kind][0])}</b>, ${esc(period(r))}. Звіт за цей день подавати не потрібно.`}
 
 /* Зведення керівника: замість «немає» показуємо причину відсутності */
 const _stPT=paintTeam;paintTeam=function(){_stPT();if(!stLead())return;const day=$("tm-date").value||today();
