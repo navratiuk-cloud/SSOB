@@ -234,6 +234,7 @@ textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical;line-h
 .rhint{grid-column:1/-1;font-size:14px;padding:9px 12px;border-radius:10px;background:var(--blue2);color:var(--blueink);display:none}
 .rhint.on{display:block}.rhint.warn{background:var(--redbg);color:var(--red)}
 .rhint .lnk{border:0;background:none;font:inherit;font-weight:700;text-decoration:underline;color:inherit;cursor:pointer;padding:0 0 0 6px}
+.phs{grid-column:1/-1;font-size:14px;display:none;color:var(--blueink)}.phs.on{display:block}.phs .lnk{border:0;background:var(--blue2);font:inherit;font-weight:600;color:var(--blueink);border-radius:8px;padding:3px 9px;margin:2px 4px 2px 0;cursor:pointer}
 .pc.po{background:var(--blue2)}.pc.po .art{color:var(--blueink)}
 .pc .bdg{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:1px 7px;margin-right:6px;background:var(--red);color:#fff}
 .pc.po .bdg{background:var(--blueink)}
@@ -286,7 +287,9 @@ textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical;line-h
         <div><label class="lbl" for="p-part">Частина</label><select class="in" id="p-part"><option value="">без частини</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
         <div><label class="lbl" for="p-ser">Серія протоколу</label><input class="in" id="p-ser" placeholder="ВАД" maxlength="6"></div>
         <div><label class="lbl" for="p-num">Номер протоколу</label><input class="in" id="p-num" inputmode="numeric" placeholder="123456" maxlength="12"></div>
-        <div class="wide"><label class="lbl" for="p-fab">Коротка фабула</label><textarea class="in" id="p-fab" placeholder="Що сталося, де, коли, хто притягується до відповідальності"></textarea></div>
+        <div class="wide"><label class="lbl" for="p-tpl">Зразок фабули (за статтею) — можна змінювати</label><select class="in" id="p-tpl"><option value="">— оберіть статтю —</option></select></div>
+        <div class="wide"><label class="lbl" for="p-fab">Фабула</label><textarea class="in" id="p-fab" rows="6" placeholder="Що сталося, де, коли, хто притягується до відповідальності"></textarea></div>
+        <div class="phs" id="p-chips"></div>
         <div class="wide acts"><button class="btn red" id="p-add" type="submit">Додати протокол</button><button class="btn hidden" id="p-cancel" type="button">Скасувати зміни</button><span class="err" id="p-err"></span></div>
       </form>
       <form class="pf hidden" id="postform" autocomplete="off">
@@ -298,10 +301,12 @@ textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical;line-h
         <div><label class="lbl" for="q-date">Дата постанови</label><input class="in" id="q-date" type="date"></div>
         <div style="grid-column:span 2"><label class="lbl" for="q-who">Відносно кого (ПІБ)</label><input class="in" id="q-who" placeholder="Прізвище Ім'я По батькові"></div>
         <div><label class="lbl" for="q-dob">Дата народження</label><input class="in" id="q-dob" type="date"></div>
-        <div class="wide"><label class="lbl" for="q-fab">За що саме</label><textarea class="in" id="q-fab" placeholder="Суть правопорушення: що, де, коли"></textarea></div>
+        <div class="wide"><label class="lbl" for="q-tpl">Зразок фабули (за статтею) — можна змінювати</label><select class="in" id="q-tpl"><option value="">— оберіть статтю —</option></select></div>
+        <div class="wide"><label class="lbl" for="q-fab">За що саме (фабула)</label><textarea class="in" id="q-fab" rows="6" placeholder="Суть правопорушення: що, де, коли"></textarea></div>
+        <div class="phs" id="q-chips"></div>
         <div><label class="lbl" for="q-kind">Стягнення</label><select class="in" id="q-kind"><option value="fine">Штраф</option><option value="warn">Попередження</option></select></div>
         <div><label class="lbl" for="q-sum">Сума штрафу, грн</label><input class="in" id="q-sum" inputmode="numeric" placeholder="0" maxlength="7"></div>
-        <div style="grid-column:span 2"><label class="lbl" for="q-tpl">Зразок фабули (за статтею)</label><select class="in" id="q-tpl"><option value="">— не обрано —</option></select></div>
+        
         <div class="wide acts"><button class="btn pri" id="q-add" type="submit">Додати постанову</button><button class="btn hidden" id="q-cancel" type="button">Скасувати зміни</button><span class="err" id="q-err"></span></div>
       </form>
       <datalist id="arts"></datalist>
@@ -1505,7 +1510,7 @@ $("f-school").addEventListener("change",e=>{const v=+e.target.value;
 /* ---- протоколи ---- */
 $("p-art").addEventListener("input",()=>{$("p-artname").textContent=artTitle($("p-art").value)});
 $("p-ser").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase()});
-function resetPForm(){editId=null;$("pform").reset();$("p-artname").textContent="";$("p-err").textContent="";$("p-add").textContent="Додати протокол";$("p-cancel").classList.add("hidden")}
+function resetPForm(){editId=null;$("pform").reset();$("p-artname").textContent="";$("p-err").textContent="";$("p-add").textContent="Додати протокол";$("p-cancel").classList.add("hidden");FK.p.auto="";FK.p.warned=false;fillTpl("p",false)}
 $("p-cancel").addEventListener("click",resetPForm);
 let pmodeCur="prot",qEdit=null;
 function hints(){paintHint($("p-rhint"),$("p-art").value,$("p-part").value,"prot");paintHint($("q-rhint"),$("q-art").value,$("q-part").value,"post")}
@@ -1515,29 +1520,59 @@ function setMode(m,carry){
   pmodeCur=m;$("pform").classList.toggle("hidden",m!=="prot");$("postform").classList.toggle("hidden",m!=="post");
   $("pm-prot").classList.toggle("on",m==="prot");$("pm-prot").classList.toggle("rd",m==="prot");$("pm-post").classList.toggle("on",m==="post");
   if(m==="post"&&!$("q-date").value)$("q-date").value=cur.date;
-  hints();fillTpl();
+  hints();fillTpl(m==="post"?"q":"p",false);
 }
 $("pmode").addEventListener("click",e=>{const b=e.target.closest("[data-pm]");if(b)setMode(b.dataset.pm,false)});
 $("adm").addEventListener("click",e=>{const b=e.target.closest("[data-sw]");if(b)setMode(b.dataset.sw,true)});
-$("q-art").addEventListener("input",()=>{$("q-artname").textContent=artTitle($("q-art").value);hints();fillTpl()});
-$("q-part").addEventListener("input",()=>{hints();fillTpl()});
+$("q-art").addEventListener("input",()=>{$("q-artname").textContent=artTitle($("q-art").value);hints();fillTpl("q",true)});
+$("q-part").addEventListener("input",()=>{hints();fillTpl("q",true)});
 $("q-ser").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase()});
 const artKey=v=>String(v||"").trim().replace(/^ст\.?\s*/i,"");
-function tplList(){
-  try{const art=artKey($("q-art").value);if(!art||typeof RF==="undefined"||!RF||!RF.data||!RF.data.fabs)return[];
-    return RF.data.fabs.filter(f=>{const m=/(\d+(?:-\d+)?)/.exec(String(f.g||f.a||""));return m&&m[1]===art})}catch(e){return[]}
+const FK={p:{auto:"",warned:false},q:{auto:"",warned:false}};
+const fabPart=f=>{const m=/ч\.?\s*(\d)/i.exec(String(f.a||""));return m?m[1]:""};
+function tplFor(x){
+  try{const art=artKey($(x+"-art").value),part=$(x+"-part").value;if(!art||typeof RF==="undefined"||!RF||!RF.data||!RF.data.fabs)return[];
+    const l=RF.data.fabs.filter(f=>{const m=/(\d+(?:-\d+)?)/.exec(String(f.g||f.a||""));return m&&m[1]===art});
+    return l.map((f,i)=>({f,i})).sort((a,b)=>((fabPart(b.f)===part&&part?1:0)-(fabPart(a.f)===part&&part?1:0))||a.i-b.i).map(o=>o.f)}catch(e){return[]}
 }
-function fillTpl(){
-  const l=tplList(),sel=$("q-tpl");
-  sel.innerHTML=`<option value="">${l.length?"— оберіть зразок —":"— немає зразків для цієї статті —"}</option>`+l.map((f,i)=>`<option value="${i}">${esc(String(f.a||"").slice(0,90))}</option>`).join("");
+function fabText(x,f){
+  let t=String(f.x||"");const d=x==="q"?($("q-date").value||cur.date):cur.date;
+  t=t.replace(/\[дата\]/gi,ua(d));
+  if(x==="q"){const w=$("q-who").value.trim();if(w)t=t.replace(/\[ПІБ\]/,w)}
+  return t;
 }
-$("q-tpl").addEventListener("change",e=>{
-  const f=tplList()[+e.target.value];if(!f)return;
-  let t=String(f.x||"").replace(/\[дата[^\]]*\]/gi,ua($("q-date").value||cur.date)).replace(/\[(ПІБ|піб|особа)[^\]]*\]/g,$("q-who").value.trim()||"[ПІБ]");
-  $("q-fab").value=t;toast("Зразок вставлено. Доповніть місця у квадратних дужках.");
+function chips(x){
+  const ta=$(x+"-fab"),box=$(x+"-chips"),ph=[...new Set(ta.value.match(/\[[^\]]+\]/g)||[])];
+  box.innerHTML=ph.length?"Заповніть у тексті (натисніть, щоб перейти): "+ph.map(p=>`<button type="button" class="lnk" data-ph="${esc(p)}">${esc(p)}</button>`).join(""):"";
+  box.classList.toggle("on",ph.length>0);
+}
+function fillTpl(x,auto){
+  const l=tplFor(x),sel=$(x+"-tpl"),ta=$(x+"-fab"),part=$(x+"-part").value;
+  sel.innerHTML=`<option value="">${l.length?"— оберіть зразок —":($(x+"-art").value.trim()?"— зразків для цієї статті немає —":"— оберіть статтю —")}</option>`+l.map((f,i)=>`<option value="${i}">${esc(String(f.a||"").slice(0,90))}</option>`).join("");
+  if(auto&&l.length){
+    const ex=l.filter(f=>fabPart(f)===part&&part),pick=ex.length===1?ex[0]:(l.length===1?l[0]:null);
+    if(pick&&(ta.value.trim()===""||ta.value===FK[x].auto)){const t=fabText(x,pick);ta.value=t;FK[x].auto=t;sel.value=String(l.indexOf(pick))}
+  }
+  chips(x);
+}
+["p","q"].forEach(x=>{
+  $(x+"-tpl").addEventListener("change",e=>{
+    const f=tplFor(x)[+e.target.value];if(!f)return;const ta=$(x+"-fab"),t=fabText(x,f);
+    if(ta.value.trim()&&ta.value!==FK[x].auto){ta.value=ta.value.trimEnd()+"\n\n"+t;toast("Зразок додано під вашим текстом")}
+    else{ta.value=t;FK[x].auto=t;toast("Зразок вставлено — змініть що потрібно")}
+    FK[x].warned=false;chips(x);ta.focus();
+  });
+  $(x+"-fab").addEventListener("input",()=>{FK[x].warned=false;chips(x)});
+  $(x+"-chips").addEventListener("click",e=>{
+    const b=e.target.closest("[data-ph]");if(!b)return;const ta=$(x+"-fab"),p=b.dataset.ph;
+    let i=ta.value.indexOf(p,ta.selectionEnd||0);if(i<0)i=ta.value.indexOf(p);if(i<0)return;
+    ta.focus();ta.setSelectionRange(i,i+p.length);
+  });
 });
+$("p-art").addEventListener("input",()=>fillTpl("p",true));$("p-part").addEventListener("input",()=>fillTpl("p",true));
+const unres=t=>[...new Set(String(t).match(/\[[^\]]+\]/g)||[])];
 $("q-kind").addEventListener("input",()=>{const w=$("q-kind").value==="warn";$("q-sum").disabled=w;if(w)$("q-sum").value="0"});
-function resetQForm(){qEdit=null;$("postform").reset();$("q-artname").textContent="";$("q-err").textContent="";$("q-add").textContent="Додати постанову";$("q-cancel").classList.add("hidden");$("q-date").value=cur.date;$("q-sum").disabled=false;hints();fillTpl()}
+function resetQForm(){qEdit=null;$("postform").reset();$("q-artname").textContent="";$("q-err").textContent="";$("q-add").textContent="Додати постанову";$("q-cancel").classList.add("hidden");$("q-date").value=cur.date;$("q-sum").disabled=false;FK.q.auto="";FK.q.warned=false;hints();fillTpl("q",false)}
 $("q-cancel").addEventListener("click",resetQForm);
 $("postform").addEventListener("submit",e=>{
   e.preventDefault();
@@ -1545,6 +1580,7 @@ $("postform").addEventListener("submit",e=>{
   o.sum=o.kind==="warn"?0:Math.round(+String($("q-sum").value).replace(",",".").replace(/\s/g,""))||0;
   const miss=[!o.art&&"статтю",!o.ser&&"серію",!o.num&&"номер",!o.who&&"ПІБ особи",!o.fab&&"за що саме",(o.kind==="fine"&&!o.sum)&&"суму штрафу"].filter(Boolean);
   if(miss.length){$("q-err").textContent="Вкажіть "+miss.join(", ")+".";return}
+  if(unres(o.fab).length&&!FK.q.warned){FK.q.warned=true;$("q-err").textContent="У тексті лишилися поля "+unres(o.fab).join(", ")+". Заповніть їх або натисніть ще раз, щоб зберегти як є.";return}
   const r=ruleFor(o.art,o.part);
   if(r&&r.f&&o.kind==="fine"&&(o.sum<r.f[0]||o.sum>r.f[1]))toast("Сума поза санкцією "+r.f[0]+"–"+r.f[1]+" грн. Перевірте, збережено як є.");
   if(qEdit!==null)PO(cur)[qEdit]=o;else PO(cur).push(o);
@@ -1555,12 +1591,13 @@ $("pform").addEventListener("submit",e=>{
   const p={art:$("p-art").value.trim().replace(/^ст\.?\s*/i,""),part:$("p-part").value,ser:$("p-ser").value.trim(),num:$("p-num").value.trim(),fab:$("p-fab").value.trim()};
   const miss=[!p.art&&"статтю",!p.ser&&"серію",!p.num&&"номер",!p.fab&&"фабулу"].filter(Boolean);
   if(miss.length){$("p-err").textContent="Вкажіть "+miss.join(", ")+".";return}
+  if(unres(p.fab).length&&!FK.p.warned){FK.p.warned=true;$("p-err").textContent="У тексті лишилися поля "+unres(p.fab).join(", ")+". Заповніть їх або натисніть ще раз, щоб зберегти як є.";return}
   if(editId!==null)cur.protocols[editId]=p;else cur.protocols.push(p);
   toast(editId!==null?"Протокол оновлено":"Протокол додано");resetPForm();paintProtocols();touch();
 });
 $("plist").addEventListener("click",e=>{
   const qe=e.target.closest("[data-qe]"),qd=e.target.closest("[data-qd]");
-  if(qe){const i=+qe.dataset.qe,p=PO(cur)[i];setMode("post",false);qEdit=i;$("q-art").value=p.art;$("q-part").value=p.part||"";$("q-ser").value=p.ser;$("q-num").value=p.num;$("q-date").value=p.date;$("q-who").value=p.who;$("q-dob").value=p.dob||"";$("q-fab").value=p.fab;$("q-kind").value=p.kind||"fine";$("q-sum").value=p.sum||"";$("q-sum").disabled=p.kind==="warn";$("q-artname").textContent=artTitle(p.art);$("q-add").textContent="Оновити постанову";$("q-cancel").classList.remove("hidden");hints();fillTpl();$("q-art").focus();return}
+  if(qe){const i=+qe.dataset.qe,p=PO(cur)[i];setMode("post",false);qEdit=i;$("q-art").value=p.art;$("q-part").value=p.part||"";$("q-ser").value=p.ser;$("q-num").value=p.num;$("q-date").value=p.date;$("q-who").value=p.who;$("q-dob").value=p.dob||"";$("q-fab").value=p.fab;$("q-kind").value=p.kind||"fine";$("q-sum").value=p.sum||"";$("q-sum").disabled=p.kind==="warn";$("q-artname").textContent=artTitle(p.art);$("q-add").textContent="Оновити постанову";$("q-cancel").classList.remove("hidden");hints();fillTpl("q",false);$("q-art").focus();return}
   if(qd){arm(qd,"Видалити",()=>{PO(cur).splice(+qd.dataset.qd,1);resetQForm();paintProtocols();touch();toast("Постанову видалено")});return}
   const ed=e.target.closest("[data-pe]"),dd=e.target.closest("[data-pd]");
   if(ed){const i=+ed.dataset.pe,p=cur.protocols[i];editId=i;$("p-art").value=p.art;$("p-part").value=p.part;$("p-ser").value=p.ser;$("p-num").value=p.num;$("p-fab").value=p.fab;$("p-artname").textContent=artTitle(p.art);$("p-add").textContent="Оновити протокол";$("p-cancel").classList.remove("hidden");$("p-art").focus()}
