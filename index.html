@@ -2575,8 +2575,9 @@ $("st-reload").addEventListener("click",stLoad);
 function stDays(ym){const [y,m]=ym.split("-").map(Number);const n=new Date(y,m,0).getDate();return Array.from({length:n},(_,i)=>y+"-"+pad(m)+"-"+pad(i+1))}
 function stCell(who,day){const dow=new Date(day+"T12:00:00").getDay();const r=stOf(who,day);
   if(r&&r.kind!=="zal")return{c:ST_K[r.kind][1],t:ST_K[r.kind][0]+(r.note?": "+r.note:""),cls:"ab"};
+  const z=ST.items.find(x=>x.who===who&&x.kind==="zal"&&covers(x,day)&&stLive(x));
+  if(z)return{c:"Зл",t:"Залучення"+(z.out?" (поза ЗЗСО)":"")+": "+(z.where||"")+(dow===0?" — вихідний день":""),cls:"zl"};
   if(dow===0)return{c:"",t:"Неділя — вихідний",cls:"off"};
-  if(r)return{c:"Зл",t:"Залучення: "+(r.where||""),cls:"zl"};
   return dow===6?{c:"С",t:"Субота — робочий до 12:00",cls:"sat"}:{c:"Р",t:"Робочий день",cls:""}}
 function stTabel(){const ym=$("tb-month").value||today().slice(0,7);const days=stDays(ym);
   const ppl=stLead()?stStaff():[{fio:stMe(),short:shortFio(stMe())}];
