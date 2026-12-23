@@ -86,7 +86,7 @@ button{cursor:pointer}
       <a href="#report" data-v="report">Звіт за день</a>
       <a href="#events" data-v="events">Довідки по подіях<span class="n b" id="n-dov">0</span></a>
       <a href="#mat" data-v="mat">Матеріали ЄО</a>
-      <a href="#protocols" data-v="protocols">Журнал протоколів<span class="n" id="n-prot">0</span></a>
+      <a href="#protocols" data-v="protocols">Протоколи і постанови<span class="n" id="n-prot">0</span></a>
       <a href="#absent" data-v="absent">Відсутність і табель</a>
       <a href="#zal" data-v="zal">Залучення</a>
       <a href="#ref" data-v="ref">Довідка</a>
@@ -227,6 +227,16 @@ textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical;line-h
 .pc .no{font-weight:600}
 .pc .fab{font-size:15px;margin-top:3px;overflow-wrap:anywhere}
 .pc .b{display:flex;gap:6px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:22px;overflow:hidden;margin:4px 0 14px;background:var(--paper)}
+.seg button{border:0;background:transparent;padding:10px 18px;min-height:44px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:var(--mute)}
+.seg button.on{background:var(--blueink);color:#fff}
+.seg button.on.rd{background:var(--red)}
+.rhint{grid-column:1/-1;font-size:14px;padding:9px 12px;border-radius:10px;background:var(--blue2);color:var(--blueink);display:none}
+.rhint.on{display:block}.rhint.warn{background:var(--redbg);color:var(--red)}
+.rhint .lnk{border:0;background:none;font:inherit;font-weight:700;text-decoration:underline;color:inherit;cursor:pointer;padding:0 0 0 6px}
+.pc.po{background:var(--blue2)}.pc.po .art{color:var(--blueink)}
+.pc .bdg{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:1px 7px;margin-right:6px;background:var(--red);color:#fff}
+.pc.po .bdg{background:var(--blueink)}
 .tog{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--paper);font-weight:600;font-size:15px;margin:4px 0 14px}
 .tog::before{content:"";width:18px;height:18px;border-radius:5px;border:2px solid currentColor;flex:none}
 .tog[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -267,15 +277,32 @@ textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical;line-h
     <div class="sec adm" id="adm">
       <span class="sum" id="adm-sum">0</span>
       <h2>Адміністративна відповідальність</h2>
-      <p class="hint">Протоколи про адміністративні правопорушення, складені за день. Статтю можна знайти за номером або словом.</p>
-      <button class="tog" id="no-prot" type="button" aria-pressed="false">Протоколи за день не складалися</button>
+      <p class="hint">Протоколи й постанови у справах про адміністративні правопорушення за день. Оберіть статтю — застосунок підкаже, що оформлюється: протокол чи постанова.</p>
+      <button class="tog" id="no-prot" type="button" aria-pressed="false">Протоколи та постанови за день не складалися</button>
+      <div class="seg" id="pmode" role="tablist"><button type="button" class="on rd" id="pm-prot" data-pm="prot">Протокол</button><button type="button" id="pm-post" data-pm="post">Постанова</button></div>
       <form class="pf" id="pform" autocomplete="off">
+        <div class="rhint" id="p-rhint"></div>
         <div><label class="lbl" for="p-art">Стаття КУпАП</label><input class="in" id="p-art" list="arts" placeholder="напр. 173-4 або булінг"><div class="artname" id="p-artname"></div></div>
         <div><label class="lbl" for="p-part">Частина</label><select class="in" id="p-part"><option value="">без частини</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
         <div><label class="lbl" for="p-ser">Серія протоколу</label><input class="in" id="p-ser" placeholder="ВАД" maxlength="6"></div>
         <div><label class="lbl" for="p-num">Номер протоколу</label><input class="in" id="p-num" inputmode="numeric" placeholder="123456" maxlength="12"></div>
         <div class="wide"><label class="lbl" for="p-fab">Коротка фабула</label><textarea class="in" id="p-fab" placeholder="Що сталося, де, коли, хто притягується до відповідальності"></textarea></div>
         <div class="wide acts"><button class="btn red" id="p-add" type="submit">Додати протокол</button><button class="btn hidden" id="p-cancel" type="button">Скасувати зміни</button><span class="err" id="p-err"></span></div>
+      </form>
+      <form class="pf hidden" id="postform" autocomplete="off">
+        <div class="rhint" id="q-rhint"></div>
+        <div><label class="lbl" for="q-art">Стаття КУпАП</label><input class="in" id="q-art" list="arts" placeholder="напр. 176 або 178"><div class="artname" id="q-artname"></div></div>
+        <div><label class="lbl" for="q-part">Частина</label><select class="in" id="q-part"><option value="">без частини</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div><label class="lbl" for="q-ser">Серія постанови</label><input class="in" id="q-ser" placeholder="ЕАА" maxlength="6"></div>
+        <div><label class="lbl" for="q-num">Номер постанови</label><input class="in" id="q-num" inputmode="numeric" placeholder="123456" maxlength="12"></div>
+        <div><label class="lbl" for="q-date">Дата постанови</label><input class="in" id="q-date" type="date"></div>
+        <div style="grid-column:span 2"><label class="lbl" for="q-who">Відносно кого (ПІБ)</label><input class="in" id="q-who" placeholder="Прізвище Ім'я По батькові"></div>
+        <div><label class="lbl" for="q-dob">Дата народження</label><input class="in" id="q-dob" type="date"></div>
+        <div class="wide"><label class="lbl" for="q-fab">За що саме</label><textarea class="in" id="q-fab" placeholder="Суть правопорушення: що, де, коли"></textarea></div>
+        <div><label class="lbl" for="q-kind">Стягнення</label><select class="in" id="q-kind"><option value="fine">Штраф</option><option value="warn">Попередження</option></select></div>
+        <div><label class="lbl" for="q-sum">Сума штрафу, грн</label><input class="in" id="q-sum" inputmode="numeric" placeholder="0" maxlength="7"></div>
+        <div style="grid-column:span 2"><label class="lbl" for="q-tpl">Зразок фабули (за статтею)</label><select class="in" id="q-tpl"><option value="">— не обрано —</option></select></div>
+        <div class="wide acts"><button class="btn pri" id="q-add" type="submit">Додати постанову</button><button class="btn hidden" id="q-cancel" type="button">Скасувати зміни</button><span class="err" id="q-err"></span></div>
       </form>
       <datalist id="arts"></datalist>
       <div class="plist" id="plist"></div>
@@ -300,6 +327,7 @@ textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical;line-h
       <div><b id="k-cov">0</b><span>учнів охоплено</span></div>
       <div><b id="k-co">0</b><span>спільних заходів</span></div>
       <div class="r"><b id="k-pr">0</b><span>протоколів</span></div>
+      <div class="r"><b id="k-po">0</b><span>постанов</span></div>
     </div>
     <div class="state" id="s-state">Нових змін немає</div>
     <button class="btn pri big" id="b-save" type="button">ПОДАТИ ЗВІТ</button>
@@ -568,7 +596,7 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 
 <section id="v-protocols" class="hidden">
   <div class="head2">
-    <div><h2>Журнал протоколів</h2><p id="pr-sub"></p></div>
+    <div><h2>Журнал протоколів і постанов</h2><p id="pr-sub"></p></div>
     <div class="flt">
       <input class="in" id="pr-q" type="search" placeholder="Пошук: стаття, номер, фабула">
       <select class="in" id="pr-school"><option value="-1">Усі заклади</option></select>
@@ -576,9 +604,14 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
       <button class="btn" id="pr-csv" type="button">Вивантажити CSV</button>
     </div>
   </div>
-  <div class="two">
+  <div class="seg" id="pr-tabs"><button type="button" class="on rd" data-pt="prot">Протоколи</button><button type="button" data-pt="post">Постанови</button></div>
+  <div class="two" id="pr-wrap-prot">
     <div class="sec tbl"><table class="stack"><thead><tr><th>Дата</th><th>Заклад</th><th>Стаття</th><th>Протокол</th><th>Фабула</th></tr></thead><tbody id="pr-body"></tbody></table><div id="pr-empty" class="empty hidden">За цими умовами протоколів немає. Протоколи з'являються тут після збереження звіту.</div></div>
     <div class="sec"><h2>За статтями</h2><p class="hint">Скільки протоколів за кожною статтею у вибірці</p><div class="bars" id="pr-bars"></div></div>
+  </div>
+  <div class="two hidden" id="pr-wrap-post">
+    <div class="sec tbl"><table class="stack"><thead><tr><th>Дата</th><th>Заклад</th><th>Стаття</th><th>Постанова</th><th>Відносно кого</th><th>За що</th><th>Стягнення</th></tr></thead><tbody id="po-body"></tbody></table><div id="po-empty" class="empty hidden">За цими умовами постанов немає. Постанови з'являються тут після збереження звіту.</div></div>
+    <div class="sec"><h2>За статтями</h2><p class="hint">Скільки постанов за кожною статтею у вибірці</p><div class="bars" id="po-bars"></div></div>
   </div>
 </section>
 
@@ -772,11 +805,17 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
         </div>
         <div class="sec"><h2>3.6 Швидкі дії та висновок</h2>
           <div class="chips" data-tags="b3.quick">
-            <button type="button" data-v="ikc">Вивчено ІКС ІПНП</button><button type="button" data-v="mon">Моніторинг соцмереж (TikTok/Telegram)</button><button type="button" data-v="id">Запит / перевірка ID</button><button type="button" data-v="dkp">Залучено ДКП</button><button type="button" data-v="bes">Профілактична бесіда</button><button type="button" data-v="zzso">Повідомлено ЗЗСО</button><button type="button" data-v="ssd">Поінформовано ССД / ЮП</button><button type="button" data-v="psy">Залучено психолога</button><button type="button" data-v="prot">Складено протокол</button>
+            <button type="button" data-v="ikc">Вивчено ІКС ІПНП</button><button type="button" data-v="mon">Моніторинг соцмереж (TikTok/Telegram)</button><button type="button" data-v="id">Запит / перевірка ID</button><button type="button" data-v="dkp">Залучено ДКП</button><button type="button" data-v="bes">Профілактична бесіда</button><button type="button" data-v="zzso">Повідомлено ЗЗСО</button><button type="button" data-v="ssd">Поінформовано ССД / ЮП</button><button type="button" data-v="psy">Залучено психолога</button><button type="button" data-v="prot">Складено протокол</button><button type="button" data-v="post">Винесено постанову</button>
           </div>
           <div class="f2 mt-gap" data-show="b3.quick~prot">
             <div><label class="lbl" for="pr1">Стаття КУпАП</label><input class="in" id="pr1" data-m="b3.protArt" placeholder="ч. 1 ст. 184"></div>
             <div><label class="lbl" for="pr2">Щодо кого протокол (кого?)</label><input class="in" id="pr2" data-m="b3.protWho" placeholder="Мельникової А.В."></div>
+          </div>
+          <div class="f2 mt-gap" data-show="b3.quick~post">
+            <div><label class="lbl" for="pr3">Стаття КУпАП</label><input class="in" id="pr3" data-m="b3.postArt" placeholder="ч. 1 ст. 175-1"></div>
+            <div><label class="lbl" for="pr4">Щодо кого постанова</label><input class="in" id="pr4" data-m="b3.postWho" placeholder="Мельникової А.В."></div>
+            <div><label class="lbl" for="pr5">Серія та номер</label><input class="in" id="pr5" data-m="b3.postSer" placeholder="ЕАА № 123456"></div>
+            <div><label class="lbl" for="pr6">Штраф, грн (порожньо — попередження)</label><input class="in" id="pr6" data-m="b3.postSum" inputmode="numeric" placeholder="170"></div>
           </div>
           <p class="note" id="mt-basis-note"></p>
         </div>
@@ -1041,7 +1080,7 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 </section>
 </main>
 
-<div class="mbar" id="mbar"><div class="t"><b id="m-ev">0</b> заходів · <b id="m-pr">0</b> прот.</div><div style="display:flex;gap:8px"><button class="btn sm" id="m-copy" type="button">Копіювати</button><button class="btn sm pri" id="m-save" type="button">ПОДАТИ ЗВІТ</button></div></div>
+<div class="mbar" id="mbar"><div class="t"><b id="m-ev">0</b> заходів · <b id="m-pr">0</b> прот. · <b id="m-po">0</b> пост.</div><div style="display:flex;gap:8px"><button class="btn sm" id="m-copy" type="button">Копіювати</button><button class="btn sm pri" id="m-save" type="button">ПОДАТИ ЗВІТ</button></div></div>
 
 <style>
 .toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;transition:.25s;pointer-events:none;z-index:9;max-width:calc(100% - 32px)}
@@ -1284,6 +1323,19 @@ const BLOCKS=[
 ["p1","Загальна кількість охоплених учнів (ЗА ДЕНЬ)"],["p2","Проведено профілактичних бесід"]]}]}];
 
 const ARTS=[
+["152","Порушення правил благоустрою"],
+["154","Порушення правил тримання собак та котів"],
+["159","Торгівля на ринках з порушенням правил"],
+["160","Торгівля з рук у невстановлених місцях"],
+["173-6","Вчинення насильства за ознакою статі"],
+["173-7","Сексуальне домагання"],
+["173-8","Невиконання термінового заборонного припису"],
+["176","Виготовлення самогону"],
+["177","Придбання самогону"],
+["179","Розпивання алкоголю / нетверезий стан на робочому місці"],
+["180-1","Порушення вимог Закону «Про охорону дитинства» (ст. 180-1 КУпАП)"],
+["181-1","Заняття проституцією"],
+["182","Порушення тиші"],
 ["44","Незаконне виготовлення, придбання, зберігання наркотичних засобів без мети збуту в невеликому розмірі"],
 ["51","Дрібне викрадення чужого майна"],
 ["123","Порушення правил руху через залізничні переїзди"],
@@ -1349,6 +1401,29 @@ const monthName=ym=>{const [y,m]=ym.split("-");return MONTHS[+m-1]+" "+y};
 const plural=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<12||h>14)?b:c};
 const artTitle=a=>(ARTS.find(x=>x[0]===String(a).trim())||[])[1]||"";
 const artLabel=p=>"ст. "+p.art+(p.part?" ч. "+p.part:"");
+const PO=r=>r.posts||(r.posts=[]);
+/* Хто розглядає: за ст. 222 КУпАП (редакція з kodeksy.com.ua, 22.12.2026) і довідкою «Довідка: фабули». Перевіряйте за чинною редакцією. */
+const POLICE={"44":[1],"123":[1],"126":[1,2,4],"127":[1,2,3],"175-1":[1,2],"176":"*","177":"*","178":[1,2],"180":"*","181-1":"*","182":[1],"183":"*","173-8":[1]};
+const FINE={"175-1":{1:[51,170],2:[170,340]},"176":{"*":[51,170]},"177":{"*":[17,85]},"178":{1:[17,85],2:[51,119]},"180":{"*":[102,136]},"181-1":{1:[85,170],2:[136,255]},"182":{1:[85,255]},"183":{"*":[850,3400]},"173-8":{1:[170,340]}};
+const NONPOL={"51":"суд","152":"адмінкомісія","154":"адмінкомісія (ч. 2 — суд)","156":"суд (ч. 1), адмінкомісія (ч. 2)","159":"адмінкомісія","160":"суд","173":"суд","173-2":"суд","173-4":"суд","173-6":"суд","173-7":"суд","173-8":"суд","178":"суд (ч. 3)","179":"адмінкомісія","180-1":"суд","182":"суд (ч. 2)","184":"суд","185":"суд"};
+function ruleFor(art,part){
+  art=String(art||"").trim().replace(/^ст\.?\s*/i,"");if(!art)return null;
+  const pl=POLICE[art],pn=+part||0,pol=!!pl&&(pl==="*"||(pn?pl.includes(pn):true));
+  const fr=FINE[art],f=fr&&((pn&&fr[pn])||fr["*"]);
+  if(pol){
+    const partial=pl!=="*"&&!pn;
+    return{k:"post",f:f||null,t:"Розглядає поліція — виноситься постанова."+(f?" Санкція: "+f[0]+"–"+f[1]+" грн.":" Розмір — за санкцією статті.")+(partial?" Лише для ч. "+pl.join(", ")+"; для інших частин — протокол.":"")+(art==="173-8"?" Ст. 173-8 є в довідці як «поліція», але в ст. 222 КУпАП не підтверджена — перевірте.":"")};
+  }
+  return{k:"prot",f:null,t:"Складається протокол"+(NONPOL[art]?"; розгляд: "+NONPOL[art]+".":"; далі розглядає суд або адмінкомісія.")};
+}
+function paintHint(el,art,part,mode){
+  const r=ruleFor(art,part);el.className="rhint";
+  if(!r){el.innerHTML="";return}
+  const sw=r.k!==mode;
+  el.classList.add("on");if(sw)el.classList.add("warn");
+  el.innerHTML=esc(r.t)+(sw?`<button type="button" class="lnk" data-sw="${r.k}">${r.k==="post"?"Оформити постановою":"Перейти до протоколу"}</button>`:"");
+}
+const postLine=o=>`${(o.part?"ч. "+o.part+" ":"")+"ст. "+o.art} КУпАП, серія ${o.ser} № ${o.num} від ${ua(o.date)}`+(o.kind==="warn"?", оголошено попередження":", накладено штраф "+(+o.sum||0)+" грн");
 const blank=()=>Object.fromEntries(ALL.map(i=>[i[0],0]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2800)};
@@ -1361,7 +1436,7 @@ const schoolShort=i=>i>=0&&SCHOOLS[i]?SCHOOLS[i][1]:"";
 function arm(btn,label,fn){if(btn.dataset.arm){fn();return}btn.dataset.arm=1;btn.textContent="Точно? Натисніть ще раз";btn.classList.add("red");setTimeout(()=>{if(btn.isConnected){delete btn.dataset.arm;btn.textContent=label;btn.classList.remove("red")}},4000)}
 
 let reports={},dovs={},profile={};
-let cur={date:today(),school:-1,v:blank(),protocols:[],cm:{}};
+let cur={date:today(),school:-1,v:blank(),protocols:[],posts:[],cm:{}};
 let dirty=false,editId=null,db=null,uid=null,dl=null;
 const col=()=>db.collection("data/users/"+uid);
 const subCol=()=>db.doc("submit/"+uid).collection("items");
@@ -1375,6 +1450,7 @@ $("f-school").insertAdjacentHTML("beforeend",schoolOpts);
 $("pr-school").insertAdjacentHTML("beforeend",schoolOpts);
 $("h-school").insertAdjacentHTML("beforeend",schoolOpts);
 $("d-school").innerHTML=schoolOpts+`<option value="-2">Інший заклад…</option>`;
+$("q-date").value=today();
 $("arts").innerHTML=ARTS.map(a=>`<option value="${a[0]}">${esc(a[1])}</option>`).join("");
 $("dv-type").insertAdjacentHTML("beforeend",TYPES.map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join(""));
 
@@ -1386,9 +1462,9 @@ function paintRow(k){const v=+cur.v[k]||0;const i=$("in-"+k);if(document.activeE
   const c=(cur.cm||{})[k]||{};document.querySelectorAll(`#r-${k} [data-ck]`).forEach(el=>{if(document.activeElement!==el)el.value=c[el.dataset.cf]||"";el.classList.toggle("need",k==="e13"&&v>0&&!String(c[el.dataset.cf]||"").trim())})}
 function paintTotals(){
   BLOCKS.forEach(b=>$("sum-"+b.id).textContent=b.id==="tol"?"":sumOf(cur,b));
-  const ev=sumOf(cur,BLOCKS[0]),co=(+cur.v.c1||0)+(+cur.v.c2||0),pn=cur.protocols.length;
-  $("k-ev").textContent=ev;$("k-cov").textContent=+cur.v.p1||0;$("k-co").textContent=co;$("k-pr").textContent=pn;
-  $("m-ev").textContent=ev;$("m-pr").textContent=pn;$("adm-sum").textContent=pn;
+  const ev=sumOf(cur,BLOCKS[0]),co=(+cur.v.c1||0)+(+cur.v.c2||0),pn=cur.protocols.length,po=PO(cur).length;
+  $("k-ev").textContent=ev;$("k-cov").textContent=+cur.v.p1||0;$("k-co").textContent=co;$("k-pr").textContent=pn;$("k-po").textContent=po;
+  $("m-ev").textContent=ev;$("m-pr").textContent=pn;$("m-po").textContent=po;$("adm-sum").textContent=pn+po;
   $("s-school").textContent=cur.school>=0?schoolFull({school:cur.school})+", звіт за "+ua(cur.date):"Заклад не обрано";
   const st=$("s-state");
   if(dirty){st.textContent="Є незбережені зміни";st.className="state dirty"}
@@ -1397,8 +1473,10 @@ function paintTotals(){
   paintDayDovs();
 }
 function paintProtocols(){
-  const l=cur.protocols;
-  $("plist").innerHTML=l.length?l.map((p,i)=>`<div class="pc"><div class="art">${esc(artLabel(p))}<small>КУпАП</small></div><div><div class="no">Протокол ${esc(p.ser)} № ${esc(p.num)}</div><div class="fab">${esc(p.fab)}</div></div><div class="b"><button class="btn sm" type="button" data-pe="${i}">Змінити</button><button class="btn sm" type="button" data-pd="${i}">Видалити</button></div></div>`).join(""):`<div class="empty">Протоколів за цей день немає. Якщо складали, додайте їх формою вище.</div>`;
+  const l=cur.protocols,q=PO(cur);
+  const A=l.map((p,i)=>`<div class="pc"><div class="art">${esc(artLabel(p))}<small>КУпАП</small></div><div><div class="no"><span class="bdg">Протокол</span>${esc(p.ser)} № ${esc(p.num)}</div><div class="fab">${esc(p.fab)}</div></div><div class="b"><button class="btn sm" type="button" data-pe="${i}">Змінити</button><button class="btn sm" type="button" data-pd="${i}">Видалити</button></div></div>`);
+  const B=q.map((p,i)=>`<div class="pc po"><div class="art">${esc(artLabel(p))}<small>КУпАП</small></div><div><div class="no"><span class="bdg">Постанова</span>${esc(p.ser)} № ${esc(p.num)} від ${esc(ua(p.date))} · ${p.kind==="warn"?"попередження":"штраф "+(+p.sum||0)+" грн"}</div><div class="fab"><b>${esc(p.who)}</b>${p.dob?" ("+esc(ua(p.dob))+" р.н.)":""} — ${esc(p.fab)}</div></div><div class="b"><button class="btn sm" type="button" data-qe="${i}">Змінити</button><button class="btn sm" type="button" data-qd="${i}">Видалити</button></div></div>`);
+  $("plist").innerHTML=A.length+B.length?A.concat(B).join(""):`<div class="empty">Протоколів і постанов за цей день немає. Якщо складали, додайте їх формою вище.</div>`;
 }
 function paintAll(){ALL.forEach(([k])=>paintRow(k));paintProtocols();paintTotals();$("f-date").value=cur.date;$("f-school").value=cur.school;tick()}
 function touch(){dirty=true;lsSet("ssob-draft",cur);paintTotals()}
@@ -1416,7 +1494,7 @@ function confirmSwitch(){if(Date.now()-switchArmed<6000){switchArmed=0;return tr
 function loadFor(date,school){
   if(dirty&&cur.school>=0&&!confirmSwitch())return false;
   const r=school>=0?reports[keyOf(date,school)]:null;
-  cur=r?clone(r):{date,school,v:blank(),protocols:[],cm:{}};
+  cur=r?clone(r):{date,school,v:blank(),protocols:[],posts:[],cm:{}};
   cur.date=date;cur.school=school;dirty=false;resetPForm();paintAll();lsSet("ssob-draft",cur);return true;
 }
 $("f-date").addEventListener("change",e=>{const v=e.target.value||today();if(!loadFor(v,cur.school))e.target.value=cur.date});
@@ -1429,6 +1507,49 @@ $("p-art").addEventListener("input",()=>{$("p-artname").textContent=artTitle($("
 $("p-ser").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase()});
 function resetPForm(){editId=null;$("pform").reset();$("p-artname").textContent="";$("p-err").textContent="";$("p-add").textContent="Додати протокол";$("p-cancel").classList.add("hidden")}
 $("p-cancel").addEventListener("click",resetPForm);
+let pmodeCur="prot",qEdit=null;
+function hints(){paintHint($("p-rhint"),$("p-art").value,$("p-part").value,"prot");paintHint($("q-rhint"),$("q-art").value,$("q-part").value,"post")}
+$("p-art").addEventListener("input",hints);$("p-part").addEventListener("input",hints);
+function setMode(m,carry){
+  if(carry){const f=m==="post"?["p","q"]:["q","p"];$(f[1]+"-art").value=$(f[0]+"-art").value;$(f[1]+"-part").value=$(f[0]+"-part").value;$(f[1]+"-artname").textContent=artTitle($(f[1]+"-art").value);if($(f[0]+"-fab").value&&!$(f[1]+"-fab").value)$(f[1]+"-fab").value=$(f[0]+"-fab").value}
+  pmodeCur=m;$("pform").classList.toggle("hidden",m!=="prot");$("postform").classList.toggle("hidden",m!=="post");
+  $("pm-prot").classList.toggle("on",m==="prot");$("pm-prot").classList.toggle("rd",m==="prot");$("pm-post").classList.toggle("on",m==="post");
+  if(m==="post"&&!$("q-date").value)$("q-date").value=cur.date;
+  hints();fillTpl();
+}
+$("pmode").addEventListener("click",e=>{const b=e.target.closest("[data-pm]");if(b)setMode(b.dataset.pm,false)});
+$("adm").addEventListener("click",e=>{const b=e.target.closest("[data-sw]");if(b)setMode(b.dataset.sw,true)});
+$("q-art").addEventListener("input",()=>{$("q-artname").textContent=artTitle($("q-art").value);hints();fillTpl()});
+$("q-part").addEventListener("input",()=>{hints();fillTpl()});
+$("q-ser").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase()});
+const artKey=v=>String(v||"").trim().replace(/^ст\.?\s*/i,"");
+function tplList(){
+  try{const art=artKey($("q-art").value);if(!art||typeof RF==="undefined"||!RF||!RF.data||!RF.data.fabs)return[];
+    return RF.data.fabs.filter(f=>{const m=/(\d+(?:-\d+)?)/.exec(String(f.g||f.a||""));return m&&m[1]===art})}catch(e){return[]}
+}
+function fillTpl(){
+  const l=tplList(),sel=$("q-tpl");
+  sel.innerHTML=`<option value="">${l.length?"— оберіть зразок —":"— немає зразків для цієї статті —"}</option>`+l.map((f,i)=>`<option value="${i}">${esc(String(f.a||"").slice(0,90))}</option>`).join("");
+}
+$("q-tpl").addEventListener("change",e=>{
+  const f=tplList()[+e.target.value];if(!f)return;
+  let t=String(f.x||"").replace(/\[дата[^\]]*\]/gi,ua($("q-date").value||cur.date)).replace(/\[(ПІБ|піб|особа)[^\]]*\]/g,$("q-who").value.trim()||"[ПІБ]");
+  $("q-fab").value=t;toast("Зразок вставлено. Доповніть місця у квадратних дужках.");
+});
+$("q-kind").addEventListener("input",()=>{const w=$("q-kind").value==="warn";$("q-sum").disabled=w;if(w)$("q-sum").value="0"});
+function resetQForm(){qEdit=null;$("postform").reset();$("q-artname").textContent="";$("q-err").textContent="";$("q-add").textContent="Додати постанову";$("q-cancel").classList.add("hidden");$("q-date").value=cur.date;$("q-sum").disabled=false;hints();fillTpl()}
+$("q-cancel").addEventListener("click",resetQForm);
+$("postform").addEventListener("submit",e=>{
+  e.preventDefault();
+  const o={art:artKey($("q-art").value),part:$("q-part").value,ser:$("q-ser").value.trim(),num:$("q-num").value.trim(),date:$("q-date").value||cur.date,who:$("q-who").value.trim(),dob:$("q-dob").value,fab:$("q-fab").value.trim(),kind:$("q-kind").value,sum:0};
+  o.sum=o.kind==="warn"?0:Math.round(+String($("q-sum").value).replace(",",".").replace(/\s/g,""))||0;
+  const miss=[!o.art&&"статтю",!o.ser&&"серію",!o.num&&"номер",!o.who&&"ПІБ особи",!o.fab&&"за що саме",(o.kind==="fine"&&!o.sum)&&"суму штрафу"].filter(Boolean);
+  if(miss.length){$("q-err").textContent="Вкажіть "+miss.join(", ")+".";return}
+  const r=ruleFor(o.art,o.part);
+  if(r&&r.f&&o.kind==="fine"&&(o.sum<r.f[0]||o.sum>r.f[1]))toast("Сума поза санкцією "+r.f[0]+"–"+r.f[1]+" грн. Перевірте, збережено як є.");
+  if(qEdit!==null)PO(cur)[qEdit]=o;else PO(cur).push(o);
+  toast(qEdit!==null?"Постанову оновлено":"Постанову додано");resetQForm();paintProtocols();touch();
+});
 $("pform").addEventListener("submit",e=>{
   e.preventDefault();
   const p={art:$("p-art").value.trim().replace(/^ст\.?\s*/i,""),part:$("p-part").value,ser:$("p-ser").value.trim(),num:$("p-num").value.trim(),fab:$("p-fab").value.trim()};
@@ -1438,6 +1559,9 @@ $("pform").addEventListener("submit",e=>{
   toast(editId!==null?"Протокол оновлено":"Протокол додано");resetPForm();paintProtocols();touch();
 });
 $("plist").addEventListener("click",e=>{
+  const qe=e.target.closest("[data-qe]"),qd=e.target.closest("[data-qd]");
+  if(qe){const i=+qe.dataset.qe,p=PO(cur)[i];setMode("post",false);qEdit=i;$("q-art").value=p.art;$("q-part").value=p.part||"";$("q-ser").value=p.ser;$("q-num").value=p.num;$("q-date").value=p.date;$("q-who").value=p.who;$("q-dob").value=p.dob||"";$("q-fab").value=p.fab;$("q-kind").value=p.kind||"fine";$("q-sum").value=p.sum||"";$("q-sum").disabled=p.kind==="warn";$("q-artname").textContent=artTitle(p.art);$("q-add").textContent="Оновити постанову";$("q-cancel").classList.remove("hidden");hints();fillTpl();$("q-art").focus();return}
+  if(qd){arm(qd,"Видалити",()=>{PO(cur).splice(+qd.dataset.qd,1);resetQForm();paintProtocols();touch();toast("Постанову видалено")});return}
   const ed=e.target.closest("[data-pe]"),dd=e.target.closest("[data-pd]");
   if(ed){const i=+ed.dataset.pe,p=cur.protocols[i];editId=i;$("p-art").value=p.art;$("p-part").value=p.part;$("p-ser").value=p.ser;$("p-num").value=p.num;$("p-fab").value=p.fab;$("p-artname").textContent=artTitle(p.art);$("p-add").textContent="Оновити протокол";$("p-cancel").classList.remove("hidden");$("p-art").focus()}
   if(dd)arm(dd,"Видалити",()=>{cur.protocols.splice(+dd.dataset.pd,1);resetPForm();paintProtocols();touch();toast("Протокол видалено")});
@@ -1449,8 +1573,9 @@ function reportText(r){
   const L=["Щоденний звіт інспектора ССОБ 2026/2027","Дата: "+ua(r.date),"Назва ЗЗСО: "+(r.school>=0?formName(r.school):"не обрано"),"Інспектор: "+(J(ins.pos,ins.rank2,ins.fio)||"не вказано")];
   BLOCKS.forEach(b=>{L.push("",(b.formTitle||b.title).toUpperCase());b.groups.forEach(g=>g.items.forEach(([k,t])=>L.push(t.replace(/\s+/g," ").trim()+": "+(+r.v[k]||0)+cmText(r,k))))});
   L.push("","АДМІНІСТРАТИВНА ВІДПОВІДАЛЬНІСТЬ");
-  if(!r.protocols.length)L.push("Протоколи не складалися");
+  if(!r.protocols.length&&!PO(r).length)L.push("Протоколи та постанови не складалися");
   r.protocols.forEach((p,i)=>L.push(`${i+1}. ${artLabel(p)} КУпАП, протокол серія ${p.ser} № ${p.num}. ${p.fab}`));
+  PO(r).forEach((p,i)=>L.push(`${i+1}. ${artLabel(p)} КУпАП, постанова серія ${p.ser} № ${p.num} від ${ua(p.date)}, ${p.who}${p.dob?" ("+ua(p.dob)+" р.н.)":""}: ${p.fab}. ${p.kind==="warn"?"Попередження":"Штраф "+(+p.sum||0)+" грн"}`));
   const dd=Object.values(dovs).filter(d=>d.eodate===r.date&&d.school===r.school);
   L.push("","ДОВІДКИ ПО ПОДІЯХ");
   if(dd.length)dd.forEach((d,i)=>L.push(`${i+1}. ЄО № ${d.eo||"—"}: ${typeOf(d).n.toLowerCase()}`));else L.push("Подій не зафіксовано");
@@ -1699,9 +1824,10 @@ function subOv(k,msg){
 async function save(){
   if(_subBusy)return;
   if(cur.school<0){toast("Оберіть заклад освіти у синій смузі вгорі");$("f-school").focus();return}
-  if($("p-art").value.trim()||$("p-fab").value.trim()){toast("Протокол у формі не додано. Натисніть «Додати протокол» або очистіть поля.");return}
+  if($("p-art").value.trim()||$("p-fab").value.trim()){setMode("prot",false);toast("Протокол у формі не додано. Натисніть «Додати протокол» або очистіть поля.");return}
+  if($("q-art").value.trim()||$("q-fab").value.trim()||$("q-who").value.trim()){setMode("post",false);toast("Постанову у формі не додано. Натисніть «Додати постанову» або очистіть поля.");return}
   if(+cur.v.e13>0){const c=(cur.cm||{}).e13||{};if(!String(c.cls||"").trim()||!String(c.topic||"").trim()){toast("Опишіть «Інші заходи»: з ким і що саме провели");paintRow("e13");$("r-e13").scrollIntoView({block:"center"});return}}
-  if(!cur.protocols.length&&!cur.noProt){toast("Додайте протокол або позначте «Протоколи за день не складалися»");$("adm").scrollIntoView({block:"center"});return}
+  if(!cur.protocols.length&&!PO(cur).length&&!cur.noProt){toast("Додайте протокол чи постанову або позначте «Протоколи та постанови за день не складалися»");$("adm").scrollIntoView({block:"center"});return}
   const nd=Object.values(dovs).filter(d=>d.school===cur.school&&d.eodate===cur.date).length;
   if(!nd&&!cur.noEv){toast("Складіть довідку або позначте «За день подій не зафіксовано»");$("no-ev").scrollIntoView({block:"center"});return}
   const id=keyOf(cur.date,cur.school),body=clone({...cur,kind:"report",insp:{fio:profile.fio||"",pos:profile.pos||"",rank2:profile.rank2||""},updated:new Date().toISOString()});
@@ -1715,11 +1841,17 @@ async function save(){
   finally{_subBusy=false;btns.forEach(b=>b.disabled=false);$("b-save").textContent="ПОДАТИ ЗВІТ"}
 }
 $("b-save").addEventListener("click",save);$("m-save").addEventListener("click",save);
-$("b-clear").addEventListener("click",e=>arm(e.target,"Очистити бланк",()=>{cur.v=blank();cur.cm={};cur.protocols=[];resetPForm();paintAll();touch();e.target.textContent="Очистити бланк";delete e.target.dataset.arm;e.target.classList.remove("red")}));
+$("b-clear").addEventListener("click",e=>arm(e.target,"Очистити бланк",()=>{cur.v=blank();cur.cm={};cur.protocols=[];cur.posts=[];resetPForm();resetQForm();paintAll();touch();e.target.textContent="Очистити бланк";delete e.target.dataset.arm;e.target.classList.remove("red")}));
 
 /* ================= журнал протоколів ================= */
 const list=()=>Object.values(reports).sort((a,b)=>b.date.localeCompare(a.date)||a.school-b.school);
 const allProtocols=()=>list().flatMap(r=>r.protocols.map(p=>({...p,date:r.date,school:r.school})));
+const allPosts=()=>list().flatMap(r=>(r.posts||[]).map(p=>({...p,rdate:r.date,school:r.school,date:p.date||r.date})));
+let prTab="prot";
+function postRows(){
+  const q=$("pr-q").value.trim().toLowerCase(),sc=+$("pr-school").value,m=$("pr-month").value;
+  return allPosts().filter(p=>(sc<0||p.school===sc)&&(!m||p.date.startsWith(m))&&(!q||[p.art,p.ser,p.num,p.who,p.fab,artTitle(p.art)].join(" ").toLowerCase().includes(q)));
+}
 function protoRows(){
   const q=$("pr-q").value.trim().toLowerCase(),s=+$("pr-school").value,m=$("pr-month").value;
   return allProtocols().filter(p=>(s<0||p.school===s)&&(!m||p.date.startsWith(m))&&(!q||[p.art,p.ser,p.num,p.fab,artTitle(p.art)].join(" ").toLowerCase().includes(q)));
@@ -1732,12 +1864,22 @@ function paintJournal(){
   $("pr-empty").classList.toggle("hidden",rows.length>0);
   const c={};rows.forEach(p=>{c[p.art]=(c[p.art]||0)+1});
   bars($("pr-bars"),Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>["ст. "+k+(artTitle(k)?" · "+artTitle(k):""),n]),"r");
-  $("n-prot").textContent=allProtocols().length;
-  const opts=`<option value="">Протокол із журналу…</option>`+allProtocols().slice(0,150).map((p,i)=>`<option value="${i}">${ua(p.date)} · ${esc(artLabel(p))} · ${esc(p.ser)} № ${esc(p.num)} · ${esc(schoolShort(p.school))}</option>`).join("");
+  const prs=postRows();
+  $("po-body").innerHTML=prs.map(p=>`<tr><td class="nw" data-l="Дата">${ua(p.date)}</td><td data-l="Заклад">${esc(schoolShort(p.school))}</td><td class="nw" data-l="Стаття">${esc(artLabel(p))}</td><td class="nw" data-l="Постанова">${esc(p.ser)} № ${esc(p.num)}</td><td data-l="Відносно кого">${esc(p.who)}${p.dob?" ("+esc(ua(p.dob))+" р.н.)":""}</td><td data-l="За що">${esc(p.fab)}</td><td class="nw" data-l="Стягнення">${p.kind==="warn"?"попередження":(+p.sum||0)+" грн"}</td></tr>`).join("");
+  $("po-empty").classList.toggle("hidden",prs.length>0);
+  const pc={};prs.forEach(p=>{pc[p.art]=(pc[p.art]||0)+1});
+  bars($("po-bars"),Object.entries(pc).sort((a,b)=>b[1]-a[1]).map(([k,n])=>["ст. "+k+(artTitle(k)?" · "+artTitle(k):""),n]),"");
+  const fsum=prs.reduce((t,p)=>t+(p.kind==="warn"?0:(+p.sum||0)),0);
+  if(prTab==="post")$("pr-sub").textContent=(m?monthName(m)+": ":"За весь час: ")+prs.length+" "+plural(prs.length,"постанова","постанови","постанов")+", штрафів на "+fsum+" грн";
+  $("pr-wrap-prot").classList.toggle("hidden",prTab!=="prot");$("pr-wrap-post").classList.toggle("hidden",prTab!=="post");
+  document.querySelectorAll("#pr-tabs [data-pt]").forEach(b=>{const on=b.dataset.pt===prTab;b.classList.toggle("on",on);b.classList.toggle("rd",on&&prTab==="prot")});
+  $("n-prot").textContent=allProtocols().length+allPosts().length;
+  const opts=`<option value="">Протокол із журналу…</option>`+allProtocols().slice(0,150).map((p,i)=>`<option value="${i}">${ua(p.date)} · ${esc(artLabel(p))} · ${esc(p.ser)} № ${esc(p.num)} · ${esc(schoolShort(p.school))}</option>`).join("")+allPosts().slice(0,150).map((p,i)=>`<option value="p${i}">Постанова · ${ua(p.date)} · ${esc(artLabel(p))} · ${esc(p.ser)} № ${esc(p.num)} · ${esc(p.who)}</option>`).join("");
   $("d-s7-p").innerHTML=opts;$("d-s8-p").innerHTML=opts;
 }
 ["pr-q","pr-school","pr-month"].forEach(id=>$(id).addEventListener("input",paintJournal));
-$("pr-csv").addEventListener("click",()=>saveCsv("protokoly-ssob.csv",[["Дата","ЗЗСО","Стаття КУпАП","Частина","Серія","Номер","Фабула"],...protoRows().map(p=>[ua(p.date),formName(p.school),p.art,p.part,p.ser,p.num,p.fab])]));
+$("pr-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-pt]");if(b){prTab=b.dataset.pt;paintJournal()}});
+$("pr-csv").addEventListener("click",()=>prTab==="post"?saveCsv("postanovy-ssob.csv",[["Дата","ЗЗСО","Стаття КУпАП","Частина","Серія","Номер","Відносно кого","Дата народження","За що","Стягнення","Сума, грн"],...postRows().map(p=>[ua(p.date),formName(p.school),p.art,p.part||"",p.ser,p.num,p.who,p.dob?ua(p.dob):"",p.fab,p.kind==="warn"?"Попередження":"Штраф",p.kind==="warn"?0:(+p.sum||0)])]):saveCsv("protokoly-ssob.csv",[["Дата","ЗЗСО","Стаття КУпАП","Частина","Серія","Номер","Фабула"],...protoRows().map(p=>[ua(p.date),formName(p.school),p.art,p.part,p.ser,p.num,p.fab])]));
 
 /* ================= історія ================= */
 function histRows(){const m=$("h-month").value,s=+$("h-school").value;return list().filter(r=>(!m||r.date.startsWith(m))&&(s<0||r.school===s))}
@@ -2054,6 +2196,10 @@ $("ed-form").addEventListener("click",e=>{
   if(kd){dv.kids.splice(+kd.dataset.kdel,1);$("d-kids").innerHTML=dv.kids.map(kidCard).join("");dvTouch()}
   if(pd){dv.pars.splice(+pd.dataset.pdel,1);$("d-pars").innerHTML=dv.pars.map(parCard).join("");dvTouch()}
   if(ins){const s=ins.dataset.ins,v=$("d-"+s+"-p").value;if(v===""){toast("Оберіть протокол у списку");return}
+    if(String(v)[0]==="p"){const o=allPosts()[+String(v).slice(1)];
+      if(s==="s7"){let c=dv.s7.trim();if(c==="Інформація відсутня")c="";dv.s7=(c?c+"\n":"")+`Відносно ${o.who||"___"} ${ua(o.date)} винесено постанову у справі про адміністративне правопорушення за ${postLine(o)}.`;$("d-s7").value=dv.s7}
+      else{const line=`За результатами проведеної перевірки стосовно ${o.who||"___"} винесено постанову у справі про адміністративне правопорушення за ${postLine(o)}.`;dv.a.x8=(tr(dv.a.x8)?dv.a.x8.trim()+"\n":"")+line;renderQ("s8")}
+      dvTouch();toast("Постанову вставлено.");return}
     const p=allProtocols()[+v],q=(p.part?"ч. "+p.part+" ":"")+"ст. "+p.art+" КУпАП";
     if(s==="s7"){let c=dv.s7.trim();if(c==="Інформація відсутня")c="";dv.s7=(c?c+"\n":"")+`Відносно ___ ${ua(p.date)} складено адміністративний протокол за ${q}, серія ${p.ser} № ${p.num}.`;$("d-s7").value=dv.s7}
     else{const line=`За результатами проведеної перевірки стосовно ___ складено протокол про адміністративне правопорушення за ${q}, серії ${p.ser} № ${p.num} від ${ua(p.date)}.`;dv.a.x8=(tr(dv.a.x8)?dv.a.x8.trim()+"\n":"")+line;renderQ("s8")}
@@ -2200,9 +2346,9 @@ function paintDovs(){
 $("dv-body").addEventListener("click",e=>{const r=e.target.closest("[data-dv]");if(r&&dovs[r.dataset.dv])openDov(dovs[r.dataset.dv])});
 function paintToggles(nDov){
   const np=$("no-prot"),ne=$("no-ev");
-  if(cur.protocols.length&&cur.noProt)cur.noProt=false;
+  const hasP=cur.protocols.length+PO(cur).length>0;if(hasP&&cur.noProt)cur.noProt=false;
   if(nDov&&cur.noEv)cur.noEv=false;
-  np.disabled=cur.protocols.length>0;np.setAttribute("aria-pressed",!!cur.noProt);
+  np.disabled=hasP;np.setAttribute("aria-pressed",!!cur.noProt);
   ne.disabled=nDov>0;ne.setAttribute("aria-pressed",!!cur.noEv);
 }
 function paintDayDovs(){
@@ -2293,8 +2439,8 @@ setInterval(()=>{const t=today();if(t!==dayNow){const prev=dayNow;dayNow=t;if(cu
 /* ================= старт ================= */
 reports=lsGet("ssob-reports",{});dovs=lsGet("ssob-dovs",{});profile=lsGet("ssob-profile",{});
 const draft=lsGet("ssob-draft",null);
-if(draft&&draft.v&&draft.date&&draft.date!==today()){const sc=draft.school??-1;const r=sc>=0?reports[keyOf(today(),sc)]:null;cur=r?clone(r):{date:today(),school:sc,v:blank(),protocols:[],cm:{}};dirty=false}
-else if(draft&&draft.v){cur={date:draft.date||today(),school:draft.school??-1,v:{...blank(),...draft.v},cm:draft.cm||{},protocols:draft.protocols||[],noProt:!!draft.noProt,noEv:!!draft.noEv};const s=cur.school>=0&&reports[keyOf(cur.date,cur.school)];dirty=!!(s?JSON.stringify(s.v)!==JSON.stringify(cur.v)||JSON.stringify(s.protocols)!==JSON.stringify(cur.protocols):cur.protocols.length||Object.values(cur.v).some(Boolean))}
+if(draft&&draft.v&&draft.date&&draft.date!==today()){const sc=draft.school??-1;const r=sc>=0?reports[keyOf(today(),sc)]:null;cur=r?clone(r):{date:today(),school:sc,v:blank(),protocols:[],posts:[],cm:{}};dirty=false}
+else if(draft&&draft.v){cur={date:draft.date||today(),school:draft.school??-1,v:{...blank(),...draft.v},cm:draft.cm||{},protocols:draft.protocols||[],posts:draft.posts||[],noProt:!!draft.noProt,noEv:!!draft.noEv};const s=cur.school>=0&&reports[keyOf(cur.date,cur.school)];dirty=!!(s?JSON.stringify(s.v)!==JSON.stringify(cur.v)||JSON.stringify(s.protocols)!==JSON.stringify(cur.protocols):cur.protocols.length||Object.values(cur.v).some(Boolean))}
 $("h-month").value=today().slice(0,7);
 fillProfile();paintAll();refreshLists();route();
 const dd=lsGet("ssob-dov-draft",null);
@@ -2690,7 +2836,8 @@ function rowsFor(id,b){const insp=inspSnap();
   const r=b;const nd=Object.values(dovs).filter(d=>d.school===r.school&&d.eodate===r.date).length;const sn=SCHOOLS[r.school]?SCHOOLS[r.school][3]:"";
   return{reports:[[serial(r.date,r.updated||new Date().toISOString()),sn,...ALL.map(([k])=>+r.v[k]||0),serial(r.date),insp.fio,insp.pos,insp.rank2,(r.protocols||[]).length,nd,id,
       ALL.filter(([k])=>cmText(r,k)).map(([k,t])=>t.replace(/\s*\(.*$/,"").replace(/\s+/g," ")+cmText(r,k)).join("; "),cmText(r,"e13").replace(/^ \(|\)$/g,"")]],
-    protocols:(r.protocols||[]).map((x,i)=>[serial(r.date),sn,insp.fio,x.art,x.part||"",x.ser,x.num,x.fab,id+"_"+(i+1)])}}
+    protocols:(r.protocols||[]).map((x,i)=>[serial(r.date),sn,insp.fio,x.art,x.part||"",x.ser,x.num,x.fab,id+"_"+(i+1)]),
+    posts:(r.posts||[]).map((x,i)=>[serial(r.date),sn,insp.fio,x.ser,x.num,serial(x.date||r.date),x.who+(x.dob?" ("+ua(x.dob)+" р.н.)":""),x.art,x.part||"",x.fab,x.kind==="warn"?"Попередження":"Штраф",x.kind==="warn"?0:(+x.sum||0),id+"_"+(i+1)])}}
 let outbox=lsGet("ssob-outbox",[]);
 const obSave=()=>lsSet("ssob-outbox",outbox);
 const obAdd=id=>{if(!outbox.includes(id)){outbox.push(id);obSave()}paintNet()};
@@ -2799,7 +2946,7 @@ function mtBlank(){const t=today();return{id:"m"+Date.now().toString(36),created
   b1:{date:t,time:"",rdate:t,place:"",src:[],who:"person",p:{fio:"",dob:"",rnokpp:"",addr:""},unk:"",fact:[],factText:""},
   b2:{unit:"",nums:{},extra:[],basis:"",start:"",end:"",sheets:"",exec:"",city:"Фастів",year:""},
   b3:{date:"",city:"Фастів",start:"",end:"",from:"collective",fc:{fio:"",dob:"",rnokpp:"",phone:"",addr:"",status:""},fk:{org:"",head:"",phone:"",addr:"",school:-1},fi:{pos:"",fio:""},fu:{unit:"",init:"",no:"",date:""},
-    about:"none",ap:{fio:"",dob:"",rnokpp:"",status:"",addr:"",sex:"m"},au:"",ev:{date:"",time:"",place:"",acts:[],actText:"",harm:[],extra:""},noIv:false,iv:[],quick:[],protArt:"",protWho:""},
+    about:"none",ap:{fio:"",dob:"",rnokpp:"",status:"",addr:"",sex:"m"},au:"",ev:{date:"",time:"",place:"",acts:[],actText:"",harm:[],extra:""},noIv:false,iv:[],quick:[],protArt:"",protWho:"",postArt:"",postWho:"",postSer:"",postSum:""},
   b4:{date:"",check:[],concl:""},
   b5:{date:"",list:[]},
   b6:{rcp:"school",pos:"Директору",org:"",name:"",salut:"",addr:"",stamp:"",date:"",expl:[],respect:true,school:-1},
@@ -2860,7 +3007,7 @@ const MT_QUICK={ikc:"Вивчено матеріали ІКС ІПНП Фаст�
   zzso:"Про обставини події та результати перевірки повідомлено адміністрацію закладу освіти.",
   ssd:"Інформацію про подію направлено до служби у справах дітей та сектору ювенальної превенції.",
   psy:"До роботи з учасниками події залучено практичного психолога закладу освіти.",
-  prot:null};
+  prot:null,post:null};
 const MT_QSHORT={ikc:"вивчено матеріали ІКС ІПНП",mon:"проведено моніторинг соціальних мереж",id:"проведено перевірку ідентифікаційних даних акаунта",dkp:"залучено працівників кіберполіції",bes:"проведено профілактичну бесіду з учнями",zzso:"поінформовано адміністрацію закладу освіти",ssd:"поінформовано службу у справах дітей та ювенальну превенцію",psy:"залучено практичного психолога",prot:null};
 const MT_EXPL={c55:"Відповідно до ст. 55 Конституції України права і свободи людини і громадянина захищаються судом, тож Ви маєте право звернутися за захистом своїх прав до суду.",
   civ:"Роз'яснюємо, що питання відшкодування завданої шкоди (майнової чи моральної) вирішуються в порядку цивільного судочинства шляхом подання позовної заяви до суду.",
@@ -2894,7 +3041,8 @@ function mtEvent(){const b=mt.b3,e=b.ev;const form=b.about==="person"?(b.ap.sex=
 function mtIvParas(){const b=mt.b3;if(b.noIv)return["Додаткове опитування осіб не проводилось."];
   return(b.iv||[]).map(v=>{let s=(v.date?ua(v.date)+" ":"")+"мною відібрано пояснення від "+mV(v.fio);if(v.dob)s+=", "+ua(v.dob)+" р.н.";if(v.role)s+=", "+v.role;if(v.addr)s+=", проживає: "+v.addr;
     s+=", "+(v.sex==="f"?"яка пояснила":"який пояснив")+", що "+mV(v.text).replace(/^\s*що\s+/i,"");return mCap(mEnd(s))})}
-function mtQuickParas(){const b=mt.b3;return(b.quick||[]).map(k=>k==="prot"?`За результатами перевірки складено протокол про адміністративне правопорушення за ${mV(b.protArt)} КУпАП${b.protWho?" щодо "+b.protWho:""}.`:MT_QUICK[k]).filter(Boolean)}
+const mtPost=b=>`винесено постанову у справі про адміністративне правопорушення за ${mV(b.postArt)} КУпАП${b.postWho?" щодо "+b.postWho:""}${b.postSer?", серія та № "+b.postSer:""}${b.postSum?", з накладенням штрафу "+b.postSum+" грн":", з оголошенням попередження"}`;
+function mtQuickParas(){const b=mt.b3;return(b.quick||[]).map(k=>k==="post"?"За результатами перевірки "+mtPost(b)+".":k==="prot"?`За результатами перевірки складено протокол про адміністративне правопорушення за ${mV(b.protArt)} КУпАП${b.protWho?" щодо "+b.protWho:""}.`:MT_QUICK[k]).filter(Boolean)}
 function mtResol(){const fg=mtFromInsShort();const vv=mtVv();
   if(mtConcl()==="214")return[`Враховуючи, що за даним фактом відомості внесено до Єдиного реєстру досудових розслідувань за № ${mV(mt.erdrNo)} від ${mD(mt.erdrDate)} за ознаками кримінального правопорушення, передбаченого ${mV(mt.erdrArt)} КК України, керуючись ч. 5 ст. 214 Кримінального процесуального кодексу України.`,
     `В зв'язку з вищевикладеним ${vv}:`,`1. Матеріали ЄО № ${mV(mt.eo)} від ${mD(mt.eodate)} долучити до матеріалів кримінального провадження № ${mV(mt.erdrNo)}.`,"2. Про результати розгляду повідомити письмово заявника."];
@@ -2925,7 +3073,7 @@ function mtAuto(blk){const P=mtP(),me=J(P.ins||"[__]",mRankIns(P.rank)||"[__]",P
     L.forEach((x,i)=>out.push(`${i+1}) ${K[x.kind]||"повідомлення"} – ЄО № ${mV(x.no)} від ${mD(x.date)}${x.gist?": "+x.gist.trim().replace(/[.;]$/,""):""}${i===L.length-1?".":";"}`));
     out.push(`Враховуючи, що вказані повідомлення стосуються одного й того самого факту, з метою всебічного, повного та об'єктивного розгляду прошу Вашого дозволу об'єднати їх в одне провадження з ЄО № ${mV(mt.eo)} від ${mD(mt.eodate)}.`);return out}
   if(blk===6){const out=[`Повідомляємо, що Ваше звернення (${MT_IKS} від ${mD(mt.eodate)} № ${mV(mt.eo)}) уважно розглянуто.`];
-    const q=(b.quick||[]).map(k=>k==="prot"?"складено протокол про адміністративне правопорушення за "+mV(b.protArt)+" КУпАП"+(b.protWho?" щодо "+b.protWho:""):MT_QSHORT[k]).filter(Boolean);
+    const q=(b.quick||[]).map(k=>k==="post"?mtPost(b):k==="prot"?"складено протокол про адміністративне правопорушення за "+mV(b.protArt)+" КУпАП"+(b.protWho?" щодо "+b.protWho:""):MT_QSHORT[k]).filter(Boolean);
     out.push(q.length?"В ході проведення перевірки за Вашим зверненням "+mJoin(q)+".":"В ході проведення перевірки за Вашим зверненням [__].");
     if(mt.erdr==="yes")out.push(`За вказаним фактом відомості внесено до Єдиного реєстру досудових розслідувань за № ${mV(mt.erdrNo)} від ${mD(mt.erdrDate)} за ознаками кримінального правопорушення, передбаченого ${mV(mt.erdrArt)} КК України.`);
     (mt.b6.expl||[]).forEach(k=>MT_EXPL[k]&&out.push(MT_EXPL[k]));return out}
@@ -3070,6 +3218,7 @@ function mtB7Auto(){const b=mt.b3,L=[];L.push("Рапорт про реєстр�
   if((mt.b5.list||[]).length)L.push("Рапорт про об'єднання ЄО");
   if(!b.noIv)(b.iv||[]).forEach(v=>L.push("Пояснення "+(v.fio||"___")));
   if((b.quick||[]).includes("prot"))L.push("Копія протоколу про адміністративне правопорушення ("+(b.protArt||"___")+" КУпАП)");
+  if((b.quick||[]).includes("post"))L.push("Копія постанови у справі про адміністративне правопорушення ("+(b.postArt||"___")+" КУпАП)");
   L.push("Довідка за результатами перевірки","Рапорт про результати перевірки","Відповідь заявнику");
   const old=mtB7Rows();mt.b7.rows=L.map((t,i)=>({t,p:(old[i]&&old[i].t===t)?old[i].p:""}));mtChanged(true);toast("Опис заповнено зі сформованих документів. Вкажіть сторінки.")}
 
@@ -3436,7 +3585,7 @@ function lsField(f,it,key,i){
 function lsCard(key,it,i){
   const D=LD[key],K=D.kinds?D.kinds[it.kind]:null,fs=K?K.f:D.f;
   let extra="";
-  if(K&&K.proto){const ps=allProtocols();extra=`<div class="w"><label class="lbl" for="ls-${key}-${i}-p">Підтягнути з «Журналу протоколів»</label><select class="in" id="ls-${key}-${i}-p" data-lsp><option value="">— оберіть протокол —</option>${ps.map((p,j)=>`<option value="${j}">${esc(ua(p.date)+" · ст. "+p.art+" · "+p.ser+" "+p.num)}</option>`).join("")}</select></div>`}
+  if(K&&K.proto){const ps=allProtocols();extra=`<div class="w"><label class="lbl" for="ls-${key}-${i}-p">Підтягнути з «Журналу протоколів»</label><select class="in" id="ls-${key}-${i}-p" data-lsp><option value="">— оберіть протокол чи постанову —</option>${ps.map((p,j)=>`<option value="${j}">${esc(ua(p.date)+" · ст. "+p.art+" · "+p.ser+" "+p.num)}</option>`).join("")}${allPosts().map((p,j)=>`<option value="p${j}">${esc("Постанова · "+ua(p.date)+" · ст. "+p.art+" · "+p.ser+" "+p.num)}</option>`).join("")}</select></div>`}
   return `<div class="lsc" data-lc="${i}"><div class="ch">${esc(D.t.replace(/^(.*)$/,"$1"))}${K?": "+esc(K.l):""} ${i+1}<button type="button" class="btn sm" data-lsdel="${i}">Прибрати</button></div><div class="f2">${fs.map(f=>lsField(f,it,key,i)).join("")}${extra}</div></div>`}
 function lsPaint(key){
   const el=document.querySelector(`[data-ls="${key}"]`);if(!el)return;
@@ -3682,8 +3831,8 @@ ed.addEventListener("input",e=>{
 ed.addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.lsp!==undefined){
-    const c=t.closest("[data-lc]"),key=t.closest("[data-ls]").dataset.ls,p=allProtocols()[+t.value];
-    if(p){const it=Lget(key)[+c.dataset.lc];it.type="адміністративна: "+(p.part?"ч. "+p.part+" ":"")+"ст. "+p.art+" КУпАП";it.date=p.date;it.sn="серія "+p.ser+" № "+p.num;lsPaint(key);dvTouch()}}
+    const c=t.closest("[data-lc]"),key=t.closest("[data-ls]").dataset.ls,p=String(t.value)[0]==="p"?allPosts()[+String(t.value).slice(1)]:allProtocols()[+t.value];
+    if(p){const it=Lget(key)[+c.dataset.lc];it.type=(p.who?"постанова: ":"адміністративна: ")+(p.part?"ч. "+p.part+" ":"")+"ст. "+p.art+" КУпАП";it.date=p.date;it.sn="серія "+p.ser+" № "+p.num;lsPaint(key);dvTouch()}}
   if(t.dataset.pf==="kid"){dv.pars[+t.closest("[data-par]").dataset.par].kid=+t.value;dvTouch()}
 });
 ed.addEventListener("click",e=>{
