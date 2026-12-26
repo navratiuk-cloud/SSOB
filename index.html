@@ -1057,7 +1057,7 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 </section>
 <section id="v-les" class="hidden">
   <div class="head2">
-    <div><h2>Заняття</h2><p>Презентації за темами звіту. Після уроку натисніть «Додати у звіт». Щоб відкрити презентацію, потрібен інтернет.</p></div>
+    <div><h2>Заняття</h2><p>Презентації та посібники до занять. Після уроку натисніть «Додати у звіт». Щоб відкрити файл, потрібен інтернет.</p></div>
     <div class="flt"><button class="btn" id="les-reload" type="button">Оновити</button></div>
   </div>
   <input class="in rf-q" id="les-q" type="search" placeholder="Пошук: тема або назва…" aria-label="Пошук занять" autocomplete="off">
@@ -2734,20 +2734,21 @@ function rfInit(){
 function rfShow(){rfInit();rfPaint();if(navigator.onLine!==false||!RF)rfLoad(false)}
 addEventListener("load",()=>{if(location.hash==="#ref")rfShow()});
 /* ================= Заняття: презентації за темами звіту ================= */
-// Список лежить у «Довідка: документи»: Номер = local:les:<ключ теми>:<id файлу на Диску>. Ключ x — «Інші презентації».
+// Список лежить у «Довідка: документи»: Номер = local:les:<ключ теми>:<id файлу на Диску>. Замість id може бути повна адреса https://. Ключі: m — «Методичні матеріали», x — «Інші презентації».
 const lesIs=d=>String(d.id||"").indexOf("local:les:")===0;
 function lesPaint(){
   const body=$("les-body");if(!body)return;
   if(!RF||!RF.data){body.innerHTML='<p class="note">Список ще не завантажено. Натисніть «Оновити» або перевірте інтернет.</p>';return}
   const q=$("les-q").value.trim().toLowerCase(),open=new Set([...body.querySelectorAll("details[open]")].map(x=>x.dataset.k));
-  const by={};RF.data.docs.filter(lesIs).forEach(d=>{const [,,k,f]=d.id.split(":");if(f)(by[k]=by[k]||[]).push({n:d.n,f})});
-  const topics=[...BLOCKS[0].groups[0].items.filter(([k])=>k!=="e13"),["x","Інші презентації"]];
+  const by={};RF.data.docs.filter(lesIs).forEach(d=>{const [,,k,...r]=d.id.split(":"),f=r.join(":");if(f)(by[k]=by[k]||[]).push({n:d.n,f})});
+  const topics=[...BLOCKS[0].groups[0].items.filter(([k])=>k!=="e13"),["m","Методичні матеріали"],["x","Інші презентації"]];
   let h="";
   topics.forEach(([k,t])=>{const all=by[k]||[],list=q&&!t.toLowerCase().includes(q)?all.filter(x=>x.n.toLowerCase().includes(q)):all;
     if(q&&!list.length)return;
-    h+='<details class="rf-card" data-k="'+k+'"'+(q||open.has(k)?" open":"")+'><summary><span>'+esc(t)+'<small>'+(all.length?"Презентацій: "+all.length:"Презентацій ще немає")+'</small></span></summary><div class="rf-in">';
-    list.forEach(x=>{h+='<p><a href="https://drive.google.com/file/d/'+encodeURIComponent(x.f)+'/view" target="_blank" rel="noopener">'+esc(x.n)+' ↗</a></p>'});
-    if(k!=="x")h+='<button type="button" class="btn sm" data-les="'+k+'">Додати у звіт</button>';
+    h+='<details class="rf-card" data-k="'+k+'"'+(q||open.has(k)?" open":"")+'><summary><span>'+esc(t)+'<small>'+(all.length?"Матеріалів: "+all.length:"Матеріалів ще немає")+'</small></span></summary><div class="rf-in">';
+    list.forEach(x=>{const u=x.f.indexOf("https://")===0?x.f:"https://drive.google.com/file/d/"+encodeURIComponent(x.f)+"/view";
+      h+='<p><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(x.n)+' ↗</a></p>'});
+    if(k!=="x"&&k!=="m")h+='<button type="button" class="btn sm" data-les="'+k+'">Додати у звіт</button>';
     h+="</div></details>"});
   body.innerHTML=h||'<p class="note">Нічого не знайдено.</p>'}
 function lesShow(){lesPaint();if(navigator.onLine!==false||!RF)rfLoad(false)}
