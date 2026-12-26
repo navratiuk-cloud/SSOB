@@ -84,6 +84,7 @@ button{cursor:pointer}
     <nav class="tabs" aria-label="Розділи">
       <a href="#admin" data-v="admin" id="tab-admin" class="hidden">Адміністратор</a>
       <a href="#report" data-v="report">Звіт за день</a>
+      <a href="#les" data-v="les">Заняття</a>
       <a href="#events" data-v="events">Довідки по подіях<span class="n b" id="n-dov">0</span></a>
       <a href="#mat" data-v="mat">Матеріали ЄО</a>
       <a href="#protocols" data-v="protocols">Протоколи і постанови<span class="n" id="n-prot">0</span></a>
@@ -1054,6 +1055,16 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
     <div class="sec tbl"><table class="stack"><thead><tr><th>Дата</th><th>Хто</th><th>Куди</th><th>Поза ЗЗСО</th><th></th></tr></thead><tbody id="zl-body"></tbody></table><div id="zl-empty" class="empty hidden">За цей місяць залучень немає.</div></div>
   </div>
 </section>
+<section id="v-les" class="hidden">
+  <div class="head2">
+    <div><h2>Заняття</h2><p>Презентації за темами звіту. Після уроку натисніть «Додати у звіт». Щоб відкрити презентацію, потрібен інтернет.</p></div>
+    <div class="flt"><button class="btn" id="les-reload" type="button">Оновити</button></div>
+  </div>
+  <input class="in rf-q" id="les-q" type="search" placeholder="Пошук: тема або назва…" aria-label="Пошук занять" autocomplete="off">
+  <p class="note" id="les-msg"></p>
+  <div id="les-body"></div>
+</section>
+
 <section id="v-ref" class="hidden">
   <div class="head2">
     <div><h2>Довідка</h2><p id="rf-sub">Законодавство, алгоритми дій, фабули, контакти. Працює без інтернету.</p></div>
@@ -2464,7 +2475,7 @@ $("tm-sync").addEventListener("click",()=>syncSheet(false));
 
 /* ================= навігація, термін ================= */
 function refreshLists(){paintJournal();paintHistory();paintDovs()}
-const VIEWS=["report","events","protocols","history","team","mat","absent","zal","ref","admin"];
+const VIEWS=["report","les","events","protocols","history","team","mat","absent","zal","ref","admin"];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"report";VIEWS.forEach(x=>$("v-"+x).classList.toggle("hidden",x!==v));document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});$("mbar").style.display=v==="report"?"":"none"}
 window.addEventListener("hashchange",route);
 function tick(){const n=new Date(),e=$("deadline");if(!e)return;if(cur.date!==today()){e.textContent="Звіт за "+ua(cur.date);e.classList.remove("late");return}
@@ -2666,9 +2677,9 @@ async function rfLoad(force){
     else if(RF){RF.at=new Date().toISOString();lsSet("ssob-ref",RF)}
     msg.textContent=""}
   catch(e){const er=" ("+String(e&&e.message||e).slice(0,120)+")";msg.textContent=(RF?"Немає зв'язку — показую збережену копію від "+new Date(RF.at).toLocaleDateString("uk-UA")+".":"Довідка ще не завантажена. Відкрийте її раз із інтернетом — далі працюватиме без нього.")+er}
-  finally{rfBusy=false;rfPaint()}}
+  finally{rfBusy=false;rfPaint();lesPaint()}}
 function rfLaw(q){
-  const d=RF.data;let h="";
+  const d={...RF.data,docs:RF.data.docs.filter(x=>!lesIs(x))};let h="";
   if(q.length>=3){const ql=q.toLowerCase();let n=0;
     d.docs.forEach(doc=>{(d.texts[doc.id]||[]).forEach(a=>{if(n>=40)return;const hay=(a.t+" "+a.x).toLowerCase(),i=hay.indexOf(ql);if(i<0)return;n++;
       const full=a.t+" "+a.x,s=Math.max(0,i-60);h+='<div class="rf-hit"><b>'+rfEsc(doc.n.replace(/ —.*/,""))+" · "+rfEsc(a.k)+"</b>"+rfHl((s?"…":"")+full.slice(s,s+260)+"…",q)+"</div>"})});
@@ -2722,6 +2733,32 @@ function rfInit(){
   $("rf-reload").onclick=()=>rfLoad(true)}
 function rfShow(){rfInit();rfPaint();if(navigator.onLine!==false||!RF)rfLoad(false)}
 addEventListener("load",()=>{if(location.hash==="#ref")rfShow()});
+/* ================= Заняття: презентації за темами звіту ================= */
+// Список лежить у «Довідка: документи»: Номер = local:les:<ключ теми>:<id файлу на Диску>. Ключ x — «Інші презентації».
+const lesIs=d=>String(d.id||"").indexOf("local:les:")===0;
+function lesPaint(){
+  const body=$("les-body");if(!body)return;
+  if(!RF||!RF.data){body.innerHTML='<p class="note">Список ще не завантажено. Натисніть «Оновити» або перевірте інтернет.</p>';return}
+  const q=$("les-q").value.trim().toLowerCase(),open=new Set([...body.querySelectorAll("details[open]")].map(x=>x.dataset.k));
+  const by={};RF.data.docs.filter(lesIs).forEach(d=>{const [,,k,f]=d.id.split(":");if(f)(by[k]=by[k]||[]).push({n:d.n,f})});
+  const topics=[...BLOCKS[0].groups[0].items.filter(([k])=>k!=="e13"),["x","Інші презентації"]];
+  let h="";
+  topics.forEach(([k,t])=>{const all=by[k]||[],list=q&&!t.toLowerCase().includes(q)?all.filter(x=>x.n.toLowerCase().includes(q)):all;
+    if(q&&!list.length)return;
+    h+='<details class="rf-card" data-k="'+k+'"'+(q||open.has(k)?" open":"")+'><summary><span>'+esc(t)+'<small>'+(all.length?"Презентацій: "+all.length:"Презентацій ще немає")+'</small></span></summary><div class="rf-in">';
+    list.forEach(x=>{h+='<p><a href="https://drive.google.com/file/d/'+encodeURIComponent(x.f)+'/view" target="_blank" rel="noopener">'+esc(x.n)+' ↗</a></p>'});
+    if(k!=="x")h+='<button type="button" class="btn sm" data-les="'+k+'">Додати у звіт</button>';
+    h+="</div></details>"});
+  body.innerHTML=h||'<p class="note">Нічого не знайдено.</p>'}
+function lesShow(){lesPaint();if(navigator.onLine!==false||!RF)rfLoad(false)}
+$("les-q").addEventListener("input",lesPaint);
+$("les-reload").onclick=()=>rfLoad(true);
+$("les-body").addEventListener("click",e=>{const b=e.target.closest("button[data-les]");if(!b)return;const k=b.dataset.les;
+  setVal(k,(+cur.v[k]||0)+1);
+  toast("Додано у звіт за "+ua(cur.date)+": тепер занять "+cur.v[k]+(cur.school<0?". Оберіть заклад у «Звіті за день»":""))});
+window.addEventListener("hashchange",()=>{if(location.hash==="#les")lesShow()});
+addEventListener("load",()=>{if(location.hash==="#les")lesShow()});
+
 /* ================= Панель адміністратора ================= */
 let AD={tab:"today",users:[],hist:[]};
 const adIs=()=>!!(auth&&(auth.role==="керівник"||auth.role==="адмін"));
